@@ -399,7 +399,7 @@ const G={on:false,phase:0,items:[],idx:0,item:null,tries:0,shownAt:0,buf:'',part
   phaseMs:0,elapsed:0,lastTick:0,paused:true,stats:[],busy:false,judgeT:0,lastSpeech:0};
 
 function buildItems(k){
-  if(k===1){const byLen=shuffle(WORDS).sort((a,b)=>syllables(a).length-syllables(b).length);return byLen.map(t=>({t}))}
+  if(k===1){const byLen=shuffle(WORDS).filter(w=>syllables(w).length>=2).sort((a,b)=>syllables(a).length-syllables(b).length);return byLen.map(t=>({t}))}
   if(k===2)return shuffle(PHRASES).map(t=>({t}));
   return shuffle(SENTS).map(s=>({...s}));
 }
