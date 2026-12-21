@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jogo de leitura com nikud</title>
-<meta name="claude:search" content="Jogo de leitura em hebraico com nikud para crianças, no navegador do celular ou tablet. A criança lê palavras, frases curtas e frases longas em voz alta; o jogo ouve, toca um buzzer e destaca em vermelho a sílaba lida errada. Pontos grandes no canto e um mascote coruja que entrega medalhas. Parecido com um treino de fluência de leitura.">
+<meta name="claude:search" content="Jogo de leitura em hebraico com nikud para crianças, no navegador do celular ou tablet. A criança lê frases em voz alta e responde a uma pergunta de compreensão, escolhendo entre palavras da frase ou respondendo falando; o jogo ouve, toca um buzzer e destaca em vermelho a sílaba lida errada. Pontos grandes no canto e um mascote coruja que entrega medalhas. Parecido com um treino de fluência de leitura.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;600;800&family=Rubik:wght@500;700;900&display=swap">
 <style>
@@ -58,6 +58,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:4px solid 
 .opts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 .opts button{background:#eaf3fb;color:var(--deep);font:600 clamp(22px,3.8vw,34px)/1.5 "Noto Sans Hebrew",sans-serif;border:3px solid #b7d3ec;padding:10px 22px}
 .opts button.right{background:#d9f5e4;border-color:var(--ok)}
+.opts button.adult{font:700 18px/1.3 Rubik,'Noto Sans Hebrew',sans-serif;background:#fff;border-color:#cfd8e3;color:var(--muted)}
 .opts button.wrong{background:#ffe3e6;border-color:var(--bad)}
 /* controls */
 .ctrl{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;align-items:center}
@@ -113,8 +114,11 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:4px solid 
   <button class="btn gear" id="gearBtn" aria-label="Configurações (para os pais)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Pais</button>
   <div id="owlHome"></div>
   <h1>קוֹרְאִים מַהֵר</h1>
-  <p class="he">שְׁלוֹשָׁה שְׁלַבִּים: מִלִּים, מִשְׁפָּטִים קְצָרִים, מִשְׁפָּטִים אֲרֻכִּים</p>
-  <button class="btn big" id="startBtn">מַתְחִילִים!</button>
+  <p class="he">קִרְאִי מִשְׁפָּט וַעֲנִי עַל שְׁאֵלָה</p>
+  <div class="ctrl">
+    <button class="btn big" id="startChoice">בּוֹחֲרִים תְּשׁוּבָה</button>
+    <button class="btn big" id="startFree" style="background:var(--deep);box-shadow:0 7px 0 #06223b">עוֹנִים בְּעַל פֶּה</button>
+  </div>
   <div class="medals" id="homeMedals" aria-label="medalhas"></div>
   <div class="hist" id="hist" hidden></div>
 </section>
@@ -155,7 +159,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:4px solid 
 <div class="ov" id="ovPause"><div class="panel"><h2>הַפְסָקָה</h2><button class="btn big" id="resumeBtn">מַמְשִׁיכִים</button><p></p><button class="btn" id="quitBtn">Encerrar a sessão</button></div></div>
 <div class="ov" id="ovSet"><div class="panel"><h2 style="font-family:Rubik">Configurações</h2>
   <div class="form">
-    <label>Minutos de cada parte<select id="setMin"><option>2</option><option>5</option><option>7</option><option selected>10</option><option>15</option></select><small>São 3 partes: palavras, frases curtas, frases com pergunta.</small></label>
+    <label>Duração da sessão (minutos)<select id="setMin"><option>5</option><option>10</option><option selected>15</option><option>20</option><option>30</option></select><small>"Bóchrim tshuvá": ela lê a frase e escolhe entre 3 palavras da própria frase. "Onim be'al pe": ela lê e responde falando.</small></label>
     <label>Como corrigir a leitura<select id="setMode"><option value="voice">Voz: o jogo ouve e corrige sozinho</option><option value="manual">Manual: um adulto ouve e toca na sílaba errada</option></select></label>
     <label>Pontos para cada medalha<select id="setMedal"><option>50</option><option selected>100</option><option>150</option><option>200</option></select></label>
     <label>Rigor da correção por voz<select id="setTol"><option value="0.6">Rigoroso</option><option value="0.9" selected>Normal</option><option value="1.3">Tolerante (se o jogo errar muito)</option></select></label>
@@ -191,37 +195,53 @@ const PHRASES = [
 "סָבָא מְסַפֵּר סִפּוּר.","הַתַּלְמִידִים כּוֹתְבִים מִבְחָן."
 ];
 
+// cada frase: t = texto; r = perguntas [pergunta, resposta]. As opções erradas são as respostas das outras perguntas da mesma frase.
 const SENTS = [
-{t:"הַיַּלְדָּה קוֹרֵאת סֵפֶר בְּשֶׁקֶט בַּסִּפְרִיָּה.",q:"אֵיפֹה הַיַּלְדָּה קוֹרֵאת?",a:["בַּסִּפְרִיָּה","בַּגַּן","בַּמִּטְבָּח"]},
-{t:"הַכֶּלֶב רָץ מַהֵר אֶל הַגִּנָּה.",q:"אֵיךְ רָץ הַכֶּלֶב?",a:["מַהֵר","לְאַט","בְּשֶׁקֶט"]},
-{t:"אִמָּא אוֹפָה עוּגָה טְעִימָה בַּבֹּקֶר.",q:"מָה אִמָּא אוֹפָה?",a:["עוּגָה","לֶחֶם","עוּגִיּוֹת"]},
-{t:"הַצָּב הוֹלֵךְ לְאַט לְאַט עַל הַחוֹל.",q:"אֵיךְ הוֹלֵךְ הַצָּב?",a:["לְאַט","מַהֵר","בִּקְפִיצוֹת"]},
-{t:"אַבָּא שׁוֹתֶה קָפֶה חַם כָּל בֹּקֶר.",q:"מָה אַבָּא שׁוֹתֶה?",a:["קָפֶה","תֵּה","מִיץ"]},
-{t:"הַתַּלְמִידִים כּוֹתְבִים בַּמַּחְבֶּרֶת בִּזְהִירוּת.",q:"אֵיפֹה כּוֹתְבִים הַתַּלְמִידִים?",a:["בַּמַּחְבֶּרֶת","עַל הַלּוּחַ","בַּסֵּפֶר"]},
-{t:"הֶחָתוּל יָשֵׁן בְּנַחַת עַל הַסַּפָּה.",q:"אֵיפֹה יָשֵׁן הֶחָתוּל?",a:["עַל הַסַּפָּה","עַל הַמִּטָּה","בַּגִּנָּה"]},
-{t:"סָבְתָא מְבַשֶּׁלֶת מְרַק עוֹף בְּיוֹם שִׁשִּׁי.",q:"מָתַי סָבְתָא מְבַשֶּׁלֶת מָרָק?",a:["בְּיוֹם שִׁשִּׁי","בְּיוֹם רִאשׁוֹן","בַּלַּיְלָה"]},
-{t:"הַיֶּלֶד בּוֹעֵט בַּכַּדּוּר חָזָק מְאוֹד.",q:"מָה עוֹשֶׂה הַיֶּלֶד?",a:["בּוֹעֵט בַּכַּדּוּר","קוֹרֵא סֵפֶר","אוֹכֵל תַּפּוּחַ"]},
-{t:"הַצִּפּוֹר שָׁרָה שִׁיר יָפֶה עַל הָעֵץ.",q:"אֵיפֹה שָׁרָה הַצִּפּוֹר?",a:["עַל הָעֵץ","עַל הַגַּג","בַּכְּלוּב"]},
-{t:"הַמּוֹרָה מַסְבִּירָה אֶת הַשִּׁעוּר בְּסַבְלָנוּת.",q:"מִי מַסְבִּירָה אֶת הַשִּׁעוּר?",a:["הַמּוֹרָה","הַתַּלְמִידָה","אִמָּא"]},
-{t:"הַדַּיָּג תּוֹפֵס דָּג גָּדוֹל בַּיָּם.",q:"מָה תּוֹפֵס הַדַּיָּג?",a:["דָּג גָּדוֹל","נַעַל יְשָׁנָה","סַרְטָן"]},
-{t:"הָאַרְנָב אוֹכֵל גֶּזֶר בְּשִׂמְחָה.",q:"מָה אוֹכֵל הָאַרְנָב?",a:["גֶּזֶר","חַסָּה","תַּפּוּחַ"]},
-{t:"הַיְלָדִים בּוֹנִים אַרְמוֹן חוֹל עַל חוֹף הַיָּם.",q:"מָה בּוֹנִים הַיְלָדִים?",a:["אַרְמוֹן חוֹל","בַּיִת מֵעֵץ","מִגְדַּל קֻבִּיּוֹת"]},
-{t:"אַבָּא קוֹרֵא סִפּוּר בְּקוֹל שָׁקֵט לִפְנֵי הַשֵּׁנָה.",q:"מָה קוֹרֵא אַבָּא?",a:["סִפּוּר","עִתּוֹן","מִכְתָּב"]},
-{t:"הַפִּיל שׁוֹתֶה הַרְבֵּה מַיִם בַּנָּהָר.",q:"אֵיפֹה שׁוֹתֶה הַפִּיל?",a:["בַּנָּהָר","בַּיָּם","בַּבְּרֵכָה"]},
-{t:"הַתִּינוֹק צוֹחֵק בְּקוֹל רָם כְּשֶׁאַבָּא שָׁר.",q:"מָתַי צוֹחֵק הַתִּינוֹק?",a:["כְּשֶׁאַבָּא שָׁר","כְּשֶׁהוּא אוֹכֵל","כְּשֶׁהוּא יָשֵׁן"]},
-{t:"הַגַּנָּן מַשְׁקֶה אֶת הַפְּרָחִים כָּל עֶרֶב.",q:"מָתַי מַשְׁקֶה הַגַּנָּן?",a:["כָּל עֶרֶב","כָּל בֹּקֶר","פַּעַם בְּשָׁבוּעַ"]},
-{t:"הַיַּלְדָּה לוֹבֶשֶׁת מְעִיל חַם כִּי קַר בַּחוּץ.",q:"לָמָּה הַיַּלְדָּה לוֹבֶשֶׁת מְעִיל?",a:["כִּי קַר בַּחוּץ","כִּי חַם בַּחוּץ","כִּי הוּא חָדָשׁ"]},
-{t:"הַשּׁוֹטֵר עוֹזֵר לַזְּקֵנָה לַחֲצוֹת אֶת הַכְּבִישׁ בִּזְהִירוּת.",q:"לְמִי עוֹזֵר הַשּׁוֹטֵר?",a:["לַזְּקֵנָה","לַיֶּלֶד","לַנֶּהָג"]},
-{t:"הַקּוֹף מְטַפֵּס מַהֵר עַל הָעֵץ הַגָּבוֹהַּ.",q:"עַל מָה מְטַפֵּס הַקּוֹף?",a:["עַל הָעֵץ","עַל הַבַּיִת","עַל הַסֻּלָּם"]},
-{t:"דָּנָה מְצַיֶּרֶת קֶשֶׁת צִבְעוֹנִית בַּמַּחְבֶּרֶת.",q:"מָה מְצַיֶּרֶת דָּנָה?",a:["קֶשֶׁת","שֶׁמֶשׁ","בַּיִת"]},
-{t:"יוֹסִי אוֹכֵל אֲרוּחַת בֹּקֶר מַהֵר לִפְנֵי בֵּית הַסֵּפֶר.",q:"מָתַי אוֹכֵל יוֹסִי?",a:["לִפְנֵי בֵּית הַסֵּפֶר","אַחֲרֵי בֵּית הַסֵּפֶר","בַּלַּיְלָה"]},
-{t:"הַדְּבוֹרָה אוֹסֶפֶת צוּף מִן הַפְּרָחִים כָּל הַיּוֹם.",q:"מֵאֵיפֹה אוֹסֶפֶת הַדְּבוֹרָה צוּף?",a:["מִן הַפְּרָחִים","מִן הָעֵצִים","מִן הַמַּיִם"]},
-{t:"הָרַכֶּבֶת נוֹסַעַת מַהֵר מְאוֹד לְתֵל אָבִיב.",q:"לְאָן נוֹסַעַת הָרַכֶּבֶת?",a:["לְתֵל אָבִיב","לִירוּשָׁלַיִם","לְחֵיפָה"]},
-{t:"נוֹעָה שׁוֹתָה כּוֹס מַיִם קָרִים אַחֲרֵי הַמִּשְׂחָק.",q:"מָה שׁוֹתָה נוֹעָה?",a:["מַיִם קָרִים","תֵּה חַם","מִיץ תַּפּוּזִים"]},
-{t:"הַחֲבֵרִים מְשַׂחֲקִים כַּדּוּרֶגֶל בַּהַפְסָקָה בְּשִׂמְחָה.",q:"מָתַי מְשַׂחֲקִים הַחֲבֵרִים?",a:["בַּהַפְסָקָה","בַּשִּׁעוּר","בַּלַּיְלָה"]},
-{t:"סָבָא מְתַקֵּן אֶת הָאוֹפַנַּיִם בְּסַבְלָנוּת בֶּחָצֵר.",q:"מָה מְתַקֵּן סָבָא?",a:["אֶת הָאוֹפַנַּיִם","אֶת הַשָּׁעוֹן","אֶת הַדֶּלֶת"]},
-{t:"הַיַּלְדָּה מְנַגֶּנֶת בַּפְּסַנְתֵּר יָפֶה מְאוֹד.",q:"בְּמָה מְנַגֶּנֶת הַיַּלְדָּה?",a:["בַּפְּסַנְתֵּר","בַּגִּיטָרָה","בַּתֹּף"]},
-{t:"הַחֲתוּלָה מְלַקֶּקֶת אֶת הַגּוּרִים בַּעֲדִינוּת.",q:"אֶת מִי מְלַקֶּקֶת הַחֲתוּלָה?",a:["אֶת הַגּוּרִים","אֶת הַכֶּלֶב","אֶת הַצַּלַּחַת"]}
+{t:"הַיַּלְדָּה קוֹרֵאת סֵפֶר בְּשֶׁקֶט בַּסִּפְרִיָּה.",r:[["מִי קוֹרֵאת סֵפֶר?","הַיַּלְדָּה"],["מָה קוֹרֵאת הַיַּלְדָּה?","סֵפֶר"],["אֵיךְ קוֹרֵאת הַיַּלְדָּה?","בְּשֶׁקֶט"],["אֵיפֹה קוֹרֵאת הַיַּלְדָּה?","בַּסִּפְרִיָּה"]]},
+{t:"הַכֶּלֶב הַגָּדוֹל מֵבִיא אֶת הַכַּדּוּר מַהֵר.",r:[["מִי מֵבִיא אֶת הַכַּדּוּר?","הַכֶּלֶב"],["מָה מֵבִיא הַכֶּלֶב?","הַכַּדּוּר"],["אֵיךְ מֵבִיא הַכֶּלֶב אֶת הַכַּדּוּר?","מַהֵר"]]},
+{t:"אִמָּא אוֹפָה עוּגָה טְעִימָה בַּבֹּקֶר.",r:[["מִי אוֹפָה עוּגָה?","אִמָּא"],["מָה אִמָּא אוֹפָה?","עוּגָה"],["מָתַי אִמָּא אוֹפָה?","בַּבֹּקֶר"]]},
+{t:"הַצָּב אוֹכֵל חַסָּה לְאַט לְאַט בַּגִּנָּה.",r:[["מִי אוֹכֵל חַסָּה?","הַצָּב"],["מָה אוֹכֵל הַצָּב?","חַסָּה"],["אֵיךְ אוֹכֵל הַצָּב?","לְאַט לְאַט"],["אֵיפֹה אוֹכֵל הַצָּב?","בַּגִּנָּה"]]},
+{t:"אַבָּא שׁוֹתֶה קָפֶה חַם כָּל בֹּקֶר.",r:[["מִי שׁוֹתֶה קָפֶה?","אַבָּא"],["מָה שׁוֹתֶה אַבָּא?","קָפֶה"],["מָתַי שׁוֹתֶה אַבָּא קָפֶה?","כָּל בֹּקֶר"]]},
+{t:"הַתַּלְמִידִים כּוֹתְבִים סִפּוּר בִּזְהִירוּת בַּמַּחְבֶּרֶת.",r:[["מִי כּוֹתֵב סִפּוּר?","הַתַּלְמִידִים"],["מָה כּוֹתְבִים הַתַּלְמִידִים?","סִפּוּר"],["אֵיךְ כּוֹתְבִים הַתַּלְמִידִים?","בִּזְהִירוּת"],["אֵיפֹה כּוֹתְבִים הַתַּלְמִידִים?","בַּמַּחְבֶּרֶת"]]},
+{t:"הֶחָתוּל שׁוֹתֶה חָלָב בְּשֶׁקֶט בַּמִּטְבָּח.",r:[["מִי שׁוֹתֶה חָלָב?","הֶחָתוּל"],["מָה שׁוֹתֶה הֶחָתוּל?","חָלָב"],["אֵיךְ שׁוֹתֶה הֶחָתוּל?","בְּשֶׁקֶט"],["אֵיפֹה שׁוֹתֶה הֶחָתוּל?","בַּמִּטְבָּח"]]},
+{t:"סָבְתָא מְבַשֶּׁלֶת מָרָק בְּיוֹם שִׁשִּׁי.",r:[["מִי מְבַשֶּׁלֶת מָרָק?","סָבְתָא"],["מָה מְבַשֶּׁלֶת סָבְתָא?","מָרָק"],["מָתַי מְבַשֶּׁלֶת סָבְתָא מָרָק?","בְּיוֹם שִׁשִּׁי"]]},
+{t:"הַיֶּלֶד בּוֹעֵט בַּכַּדּוּר חָזָק בֶּחָצֵר.",r:[["מִי בּוֹעֵט בַּכַּדּוּר?","הַיֶּלֶד"],["בְּמָה בּוֹעֵט הַיֶּלֶד?","בַּכַּדּוּר"],["אֵיךְ בּוֹעֵט הַיֶּלֶד?","חָזָק"],["אֵיפֹה בּוֹעֵט הַיֶּלֶד?","בֶּחָצֵר"]]},
+{t:"הַצִּפּוֹר שָׁרָה שִׁיר יָפֶה עַל הָעֵץ.",r:[["מִי שָׁרָה שִׁיר?","הַצִּפּוֹר"],["מָה שָׁרָה הַצִּפּוֹר?","שִׁיר"],["אֵיפֹה שָׁרָה הַצִּפּוֹר?","עַל הָעֵץ"]]},
+{t:"הַמּוֹרָה מַסְבִּירָה אֶת הַשִּׁעוּר בְּסַבְלָנוּת.",r:[["מִי מַסְבִּירָה אֶת הַשִּׁעוּר?","הַמּוֹרָה"],["מָה מַסְבִּירָה הַמּוֹרָה?","הַשִּׁעוּר"],["אֵיךְ מַסְבִּירָה הַמּוֹרָה?","בְּסַבְלָנוּת"]]},
+{t:"הַדַּיָּג תּוֹפֵס דָּג גָּדוֹל בַּיָּם בַּבֹּקֶר.",r:[["מִי תּוֹפֵס דָּג?","הַדַּיָּג"],["מָה תּוֹפֵס הַדַּיָּג?","דָּג גָּדוֹל"],["אֵיפֹה תּוֹפֵס הַדַּיָּג דָּג?","בַּיָּם"],["מָתַי תּוֹפֵס הַדַּיָּג דָּג?","בַּבֹּקֶר"]]},
+{t:"הָאַרְנָב אוֹכֵל גֶּזֶר בְּשִׂמְחָה בַּשָּׂדֶה.",r:[["מִי אוֹכֵל גֶּזֶר?","הָאַרְנָב"],["מָה אוֹכֵל הָאַרְנָב?","גֶּזֶר"],["אֵיךְ אוֹכֵל הָאַרְנָב?","בְּשִׂמְחָה"],["אֵיפֹה אוֹכֵל הָאַרְנָב?","בַּשָּׂדֶה"]]},
+{t:"הַיְלָדִים בּוֹנִים אַרְמוֹן חוֹל עַל חוֹף הַיָּם.",r:[["מִי בּוֹנֶה אַרְמוֹן?","הַיְלָדִים"],["מָה בּוֹנִים הַיְלָדִים?","אַרְמוֹן חוֹל"],["אֵיפֹה בּוֹנִים הַיְלָדִים?","עַל חוֹף הַיָּם"]]},
+{t:"אַבָּא קוֹרֵא סִפּוּר בְּקוֹל שָׁקֵט לִפְנֵי הַשֵּׁנָה.",r:[["מִי קוֹרֵא סִפּוּר?","אַבָּא"],["מָה קוֹרֵא אַבָּא?","סִפּוּר"],["אֵיךְ קוֹרֵא אַבָּא?","בְּקוֹל שָׁקֵט"],["מָתַי קוֹרֵא אַבָּא?","לִפְנֵי הַשֵּׁנָה"]]},
+{t:"הַפִּיל שׁוֹתֶה הַרְבֵּה מַיִם בַּנָּהָר.",r:[["מִי שׁוֹתֶה מַיִם?","הַפִּיל"],["מָה שׁוֹתֶה הַפִּיל?","מַיִם"],["אֵיפֹה שׁוֹתֶה הַפִּיל?","בַּנָּהָר"]]},
+{t:"הַגַּנָּן מַשְׁקֶה אֶת הַפְּרָחִים כָּל עֶרֶב.",r:[["מִי מַשְׁקֶה אֶת הַפְּרָחִים?","הַגַּנָּן"],["מָה מַשְׁקֶה הַגַּנָּן?","הַפְּרָחִים"],["מָתַי מַשְׁקֶה הַגַּנָּן?","כָּל עֶרֶב"]]},
+{t:"הַיַּלְדָּה לוֹבֶשֶׁת מְעִיל חַם בַּחֹרֶף.",r:[["מִי לוֹבֶשֶׁת מְעִיל?","הַיַּלְדָּה"],["מָה לוֹבֶשֶׁת הַיַּלְדָּה?","מְעִיל"],["מָתַי לוֹבֶשֶׁת הַיַּלְדָּה מְעִיל?","בַּחֹרֶף"]]},
+{t:"הַשּׁוֹטֵר עוֹזֵר לַזְּקֵנָה בִּזְהִירוּת בַּכְּבִישׁ.",r:[["מִי עוֹזֵר לַזְּקֵנָה?","הַשּׁוֹטֵר"],["לְמִי עוֹזֵר הַשּׁוֹטֵר?","לַזְּקֵנָה"],["אֵיךְ עוֹזֵר הַשּׁוֹטֵר?","בִּזְהִירוּת"],["אֵיפֹה עוֹזֵר הַשּׁוֹטֵר?","בַּכְּבִישׁ"]]},
+{t:"הַקּוֹף מְטַפֵּס מַהֵר עַל הָעֵץ הַגָּבוֹהַּ.",r:[["מִי מְטַפֵּס עַל הָעֵץ?","הַקּוֹף"],["אֵיךְ מְטַפֵּס הַקּוֹף?","מַהֵר"],["עַל מָה מְטַפֵּס הַקּוֹף?","עַל הָעֵץ"]]},
+{t:"דָּנָה מְצַיֶּרֶת קֶשֶׁת צִבְעוֹנִית בַּמַּחְבֶּרֶת.",r:[["מִי מְצַיֶּרֶת קֶשֶׁת?","דָּנָה"],["מָה מְצַיֶּרֶת דָּנָה?","קֶשֶׁת"],["אֵיפֹה מְצַיֶּרֶת דָּנָה?","בַּמַּחְבֶּרֶת"]]},
+{t:"יוֹסִי אוֹכֵל אֲרוּחַת בֹּקֶר מַהֵר לִפְנֵי בֵּית הַסֵּפֶר.",r:[["מִי אוֹכֵל אֲרוּחַת בֹּקֶר?","יוֹסִי"],["מָה אוֹכֵל יוֹסִי?","אֲרוּחַת בֹּקֶר"],["אֵיךְ אוֹכֵל יוֹסִי?","מַהֵר"],["מָתַי אוֹכֵל יוֹסִי?","לִפְנֵי בֵּית הַסֵּפֶר"]]},
+{t:"הַדְּבוֹרָה אוֹסֶפֶת צוּף מִן הַפְּרָחִים כָּל הַיּוֹם.",r:[["מִי אוֹסֶפֶת צוּף?","הַדְּבוֹרָה"],["מָה אוֹסֶפֶת הַדְּבוֹרָה?","צוּף"],["מֵאֵיפֹה אוֹסֶפֶת הַדְּבוֹרָה צוּף?","מִן הַפְּרָחִים"],["מָתַי אוֹסֶפֶת הַדְּבוֹרָה צוּף?","כָּל הַיּוֹם"]]},
+{t:"נוֹעָה שׁוֹתָה מַיִם קָרִים אַחֲרֵי הַמִּשְׂחָק.",r:[["מִי שׁוֹתָה מַיִם?","נוֹעָה"],["מָה שׁוֹתָה נוֹעָה?","מַיִם קָרִים"],["מָתַי שׁוֹתָה נוֹעָה?","אַחֲרֵי הַמִּשְׂחָק"]]},
+{t:"הַחֲבֵרִים מְשַׂחֲקִים כַּדּוּרֶגֶל בְּשִׂמְחָה בַּהַפְסָקָה.",r:[["מִי מְשַׂחֵק כַּדּוּרֶגֶל?","הַחֲבֵרִים"],["מָה מְשַׂחֲקִים הַחֲבֵרִים?","כַּדּוּרֶגֶל"],["אֵיךְ מְשַׂחֲקִים הַחֲבֵרִים?","בְּשִׂמְחָה"],["מָתַי מְשַׂחֲקִים הַחֲבֵרִים?","בַּהַפְסָקָה"]]},
+{t:"סָבָא מְתַקֵּן אֶת הָאוֹפַנַּיִם בְּסַבְלָנוּת בֶּחָצֵר.",r:[["מִי מְתַקֵּן אֶת הָאוֹפַנַּיִם?","סָבָא"],["מָה מְתַקֵּן סָבָא?","הָאוֹפַנַּיִם"],["אֵיךְ מְתַקֵּן סָבָא?","בְּסַבְלָנוּת"],["אֵיפֹה מְתַקֵּן סָבָא?","בֶּחָצֵר"]]},
+{t:"הַיַּלְדָּה מְנַגֶּנֶת שִׁיר יָפֶה בַּפְּסַנְתֵּר.",r:[["מִי מְנַגֶּנֶת שִׁיר?","הַיַּלְדָּה"],["מָה מְנַגֶּנֶת הַיַּלְדָּה?","שִׁיר"],["בְּמָה מְנַגֶּנֶת הַיַּלְדָּה?","בַּפְּסַנְתֵּר"]]},
+{t:"הַחֲתוּלָה מְלַקֶּקֶת אֶת הַגּוּרִים בַּעֲדִינוּת.",r:[["מִי מְלַקֶּקֶת אֶת הַגּוּרִים?","הַחֲתוּלָה"],["אֶת מִי מְלַקֶּקֶת הַחֲתוּלָה?","הַגּוּרִים"],["אֵיךְ מְלַקֶּקֶת הַחֲתוּלָה?","בַּעֲדִינוּת"]]},
+{t:"הָרוֹפֵא בּוֹדֵק אֶת הַתִּינוֹק בַּעֲדִינוּת בַּמִּרְפָּאָה.",r:[["מִי בּוֹדֵק אֶת הַתִּינוֹק?","הָרוֹפֵא"],["אֶת מִי בּוֹדֵק הָרוֹפֵא?","הַתִּינוֹק"],["אֵיךְ בּוֹדֵק הָרוֹפֵא?","בַּעֲדִינוּת"],["אֵיפֹה בּוֹדֵק הָרוֹפֵא?","בַּמִּרְפָּאָה"]]},
+{t:"הַטַּבָּח חוֹתֵךְ יְרָקוֹת מַהֵר בַּמִּסְעָדָה.",r:[["מִי חוֹתֵךְ יְרָקוֹת?","הַטַּבָּח"],["מָה חוֹתֵךְ הַטַּבָּח?","יְרָקוֹת"],["אֵיךְ חוֹתֵךְ הַטַּבָּח?","מַהֵר"],["אֵיפֹה חוֹתֵךְ הַטַּבָּח?","בַּמִּסְעָדָה"]]},
+{t:"הַדַּוָּר מֵבִיא חֲבִילָה גְּדוֹלָה בַּצָּהֳרַיִם.",r:[["מִי מֵבִיא חֲבִילָה?","הַדַּוָּר"],["מָה מֵבִיא הַדַּוָּר?","חֲבִילָה"],["מָתַי מֵבִיא הַדַּוָּר חֲבִילָה?","בַּצָּהֳרַיִם"]]},
+{t:"אִמָּא קוֹנָה תַּפּוּחִים אֲדֻמִּים בַּשּׁוּק.",r:[["מִי קוֹנָה תַּפּוּחִים?","אִמָּא"],["מָה קוֹנָה אִמָּא?","תַּפּוּחִים"],["אֵיפֹה קוֹנָה אִמָּא?","בַּשּׁוּק"]]},
+{t:"הַתִּינוֹק מְחַבֵּק אֶת הַדֻּבִּי חָזָק בַּמִּטָּה.",r:[["מִי מְחַבֵּק אֶת הַדֻּבִּי?","הַתִּינוֹק"],["אֶת מָה מְחַבֵּק הַתִּינוֹק?","הַדֻּבִּי"],["אֵיךְ מְחַבֵּק הַתִּינוֹק?","חָזָק"],["אֵיפֹה מְחַבֵּק הַתִּינוֹק?","בַּמִּטָּה"]]},
+{t:"הַיֶּלֶד שׁוֹטֵף אֶת הַכֵּלִים אַחֲרֵי הָאֲרוּחָה.",r:[["מִי שׁוֹטֵף אֶת הַכֵּלִים?","הַיֶּלֶד"],["מָה שׁוֹטֵף הַיֶּלֶד?","הַכֵּלִים"],["מָתַי שׁוֹטֵף הַיֶּלֶד?","אַחֲרֵי הָאֲרוּחָה"]]},
+{t:"הַטַּיָּס מַטִּיס מָטוֹס גָּדוֹל בַּלַּיְלָה.",r:[["מִי מַטִּיס מָטוֹס?","הַטַּיָּס"],["מָה מַטִּיס הַטַּיָּס?","מָטוֹס"],["מָתַי מַטִּיס הַטַּיָּס?","בַּלַּיְלָה"]]},
+{t:"הַפָּרָה אוֹכֶלֶת עֵשֶׂב יָרֹק בַּשָּׂדֶה.",r:[["מִי אוֹכֶלֶת עֵשֶׂב?","הַפָּרָה"],["מָה אוֹכֶלֶת הַפָּרָה?","עֵשֶׂב"],["אֵיפֹה אוֹכֶלֶת הַפָּרָה?","בַּשָּׂדֶה"]]},
+{t:"הָאָחוֹת שֶׁלִּי כּוֹתֶבֶת מִכְתָּב לְסָבָא בְּשִׂמְחָה.",r:[["מִי כּוֹתֶבֶת מִכְתָּב?","הָאָחוֹת"],["מָה כּוֹתֶבֶת הָאָחוֹת?","מִכְתָּב"],["לְמִי כּוֹתֶבֶת הָאָחוֹת?","לְסָבָא"],["אֵיךְ כּוֹתֶבֶת הָאָחוֹת?","בְּשִׂמְחָה"]]},
+{t:"הַנַּגָּר בּוֹנֶה שֻׁלְחָן חָדָשׁ בַּנַּגָּרִיָּה.",r:[["מִי בּוֹנֶה שֻׁלְחָן?","הַנַּגָּר"],["מָה בּוֹנֶה הַנַּגָּר?","שֻׁלְחָן"],["אֵיפֹה בּוֹנֶה הַנַּגָּר?","בַּנַּגָּרִיָּה"]]},
+{t:"הַיְלָדוֹת קוֹפְצוֹת בַּחֶבֶל בֶּחָצֵר בְּכָל הַפְסָקָה.",r:[["מִי קוֹפֶצֶת בַּחֶבֶל?","הַיְלָדוֹת"],["בְּמָה קוֹפְצוֹת הַיְלָדוֹת?","בַּחֶבֶל"],["אֵיפֹה קוֹפְצוֹת הַיְלָדוֹת?","בֶּחָצֵר"],["מָתַי קוֹפְצוֹת הַיְלָדוֹת?","בְּכָל הַפְסָקָה"]]},
+{t:"הָרַכֶּבֶת נוֹסַעַת מַהֵר מְאוֹד לְתֵל אָבִיב.",r:[["מָה נוֹסֵעַ לְתֵל אָבִיב?","הָרַכֶּבֶת"],["אֵיךְ נוֹסַעַת הָרַכֶּבֶת?","מַהֵר מְאוֹד"],["לְאָן נוֹסַעַת הָרַכֶּבֶת?","לְתֵל אָבִיב"]]},
+{t:"הַתַּרְנְגוֹל קוֹרֵא בְּקוֹל רָם כָּל בֹּקֶר.",r:[["מִי קוֹרֵא בְּקוֹל רָם?","הַתַּרְנְגוֹל"],["אֵיךְ קוֹרֵא הַתַּרְנְגוֹל?","בְּקוֹל רָם"],["מָתַי קוֹרֵא הַתַּרְנְגוֹל?","כָּל בֹּקֶר"]]},
+{t:"הַמּוֹרָה קוֹרֵאת סִפּוּר מַצְחִיק לַכִּתָּה.",r:[["מִי קוֹרֵאת סִפּוּר?","הַמּוֹרָה"],["מָה קוֹרֵאת הַמּוֹרָה?","סִפּוּר"],["לְמִי קוֹרֵאת הַמּוֹרָה?","לַכִּתָּה"]]},
+{t:"הַנְּמָלָה סוֹחֶבֶת פֵּרוּר גָּדוֹל אֶל הַקֵּן.",r:[["מִי סוֹחֶבֶת פֵּרוּר?","הַנְּמָלָה"],["מָה סוֹחֶבֶת הַנְּמָלָה?","פֵּרוּר"],["לְאָן סוֹחֶבֶת הַנְּמָלָה?","אֶל הַקֵּן"]]},
+{t:"אַבָּא שׁוֹטֵף אֶת הַמְּכוֹנִית בְּיוֹם שִׁשִּׁי.",r:[["מִי שׁוֹטֵף אֶת הַמְּכוֹנִית?","אַבָּא"],["מָה שׁוֹטֵף אַבָּא?","הַמְּכוֹנִית"],["מָתַי שׁוֹטֵף אַבָּא?","בְּיוֹם שִׁשִּׁי"]]},
+{t:"הַגּוּר הַקָּטָן יָשֵׁן בְּשֶׁקֶט לְיַד אִמָּא שֶׁלּוֹ.",r:[["מִי יָשֵׁן?","הַגּוּר"],["אֵיךְ יָשֵׁן הַגּוּר?","בְּשֶׁקֶט"],["אֵיפֹה יָשֵׁן הַגּוּר?","לְיַד אִמָּא"]]}
 ];
 
 const PRAISE=["כָּל הַכָּבוֹד!","מְצֻיָּן!","יָפֶה מְאוֹד!","אַלּוּפָה!","נֶהְדָּר!","יוֹפִי!"];
@@ -298,8 +318,9 @@ function alignWords(T,R,V){
 
 /* ================= ESTADO / ARMAZENAMENTO ================= */
 const KEY='kriah-nikud-v1';
-let store={settings:{min:10,mode:'voice',medal:100,tol:0.9},medals:0,history:[]};
+let store={settings:{min:15,mode:'voice',medal:100,tol:0.9},medals:0,history:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){store={...store,...s,settings:{...store.settings,...(s.settings||{})}}}}catch(e){}
+if(store.settings.auto){store.settings.mode='voice';store.settings.auto=false}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
 
 const $=id=>document.getElementById(id);
@@ -364,26 +385,45 @@ function note(reason){
   $('status').textContent=msg;
   if(reason==='unavailable'||reason==='not_granted'){if(!NativeSR||nativeBlocked)autoManual()}
 }
+// O reconhecimento do navegador desliga sozinho de tempos em tempos (silêncio, tela apagando, limite do Safari).
+// Religamos sozinhos; se o navegador exigir um toque, qualquer toque na tela religa.
+Speech.everLive=false;Speech.startedAt=0;Speech.needTap=false;
 function startNative(){
+  if(Speech.live||performance.now()-Speech.startedAt<1200)return;
+  try{Speech.rec&&(Speech.rec.onend=null,Speech.rec.abort())}catch(e){}
   const r=new NativeSR();Speech.rec=r;r.lang='he-IL';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
   r.onresult=e=>{let part='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)Speech.onFinal(' '+x[0].transcript);else part+=x[0].transcript}Speech.onPartial(part)};
-  r.onstart=()=>setLive(true);
-  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='language-not-supported'){Speech.want=false;nativeBlocked=true;setLive(false);
+  r.onstart=()=>{Speech.everLive=true;Speech.needTap=false;setLive(true);$('status').textContent=''};
+  r.onerror=e=>{
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='language-not-supported'){
+      setLive(false);
+      if(Speech.everLive&&e.error!=='language-not-supported'){Speech.needTap=true;$('status').textContent='O microfone pausou. Toque em qualquer lugar da tela para continuar.';return}
+      Speech.want=false;nativeBlocked=true;
       if(Speech.dict){Speech.kind='dict';$('status').textContent='Toque no microfone para começar a ouvir.'}else note(e.error==='language-not-supported'?'unavailable':'not_granted')}};
-  r.onend=()=>{setLive(false);if(Speech.want&&Speech.kind==='native')setTimeout(()=>{if(Speech.want)try{r.start()}catch(e){}},250)};
-  try{r.start()}catch(e){}
+  r.onend=()=>{if(Speech.rec!==r)return;setLive(false);if(Speech.want&&Speech.kind==='native'&&!Speech.needTap)setTimeout(()=>{if(Speech.want&&!Speech.live)startNative()},300)};
+  Speech.startedAt=performance.now();
+  try{r.start()}catch(e){Speech.needTap=true}
 }
 function listen(){ // chamar a partir de um toque
   if(store.settings.mode!=='voice')return;
-  Speech.want=true;$('status').textContent='';
+  Speech.want=true;Speech.needTap=false;
   if(Speech.dict&&(nativeBlocked||!NativeSR||window.self!==window.top)){Speech.kind='dict';
+    if(Speech.dict.active())return;
     Speech.dict.start({language:'he'}).catch(err=>{note(err&&err.code)});return}
   if(NativeSR){Speech.kind='native';startNative();return}
   if(Speech.dict){Speech.kind='dict';Speech.dict.start({language:'he'}).catch(err=>note(err&&err.code));return}
   autoManual();
 }
+// vigia: se o microfone caiu durante o jogo, tenta religar
+setInterval(()=>{if(G.on&&!G.paused&&Speech.want&&!Speech.live&&Speech.kind==='native'&&!Speech.needTap)startNative()},4000);
+// qualquer toque religa (o navegador aceita ligar o microfone num toque)
+document.addEventListener('pointerdown',e=>{if(e.target.closest('#micBtn')||e.target.closest('.ov'))return;
+  if(G.on&&!G.paused&&store.settings.mode==='voice'&&Speech.want!==false&&!Speech.live)listen()},true);
+// manter a tela acesa durante o jogo (tela apagando derruba o microfone)
+let wake=null;async function keepAwake(){try{if(G.on&&navigator.wakeLock&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepAwake()});
 function stopListen(){Speech.want=false;try{Speech.rec&&Speech.rec.stop()}catch(e){}try{Speech.dict&&Speech.dict.active()&&Speech.dict.stop()}catch(e){}setLive(false)}
-function autoManual(){if(store.settings.mode==='manual')return;store.settings.mode='manual';save();applyMode();$('status').textContent='Sem reconhecimento de voz aqui: modo manual ligado. Um adulto toca ✓ ou na sílaba errada.'}
+function autoManual(){if(store.settings.mode==='manual')return;store.settings.mode='manual';store.settings.auto=true;save();applyMode();$('status').textContent='Sem reconhecimento de voz aqui: modo manual ligado. Um adulto toca ✓ ou na sílaba errada.'}
 function describeEngine(){
   const parts=[];
   if(NativeSR&&window.self===window.top)parts.push('Este navegador tem reconhecimento de voz próprio (he-IL).');
@@ -474,36 +514,55 @@ function next(){G.idx++;if(G.elapsed>=G.phaseMs){endPhase();return}showItem()}
 /* pergunta de compreensão */
 function showQuestion(){
   G.qMode=true;G.busy=false;G.buf='';G.partial='';$('card').classList.remove('good');$('fb').textContent='';
-  const it=G.item;const opts=shuffle(it.a.map((a,i)=>({a,ok:i===0})));it.opts=opts;
+  const it=G.item;const k=Math.random()*it.r.length|0;
+  it.q=it.r[k][0];it.ans=it.r[k][1];
+  // candidatos: a resposta certa e as respostas das outras perguntas da mesma frase
+  it.cands=it.r.map((x,i)=>({a:x[1],ok:i===k}));
   $('qText').textContent=it.q;$('q').hidden=false;
-  $('opts').innerHTML=opts.map((o,i)=>`<button data-i="${i}">${esc(o.a)}</button>`).join('');
-  $('hint').textContent='עֲנִי בְּקוֹל אוֹ גְּעִי בַּתְּשׁוּבָה';
+  if(G.game==='free'){
+    it.opts=null;
+    $('opts').innerHTML='<button class="adult" data-v="1">נָכוֹן ✓</button><button class="adult" data-v="0">לֹא נָכוֹן ✗</button>';
+    $('hint').textContent='עֲנִי בְּקוֹל';
+  }else{
+    const wrong=shuffle(it.cands.filter(c=>!c.ok)).slice(0,2);
+    it.opts=shuffle([it.cands.find(c=>c.ok),...wrong]);
+    $('opts').innerHTML=it.opts.map((o,i)=>`<button data-i="${i}">${esc(o.a)}</button>`).join('');
+    $('hint').textContent='עֲנִי בְּקוֹל אוֹ גְּעִי בַּתְּשׁוּבָה';
+  }
+  G.qAt=performance.now();
 }
-function answer(i){
-  if(!G.qMode||G.busy)return;G.busy=true;const o=G.item.opts[i];const b=$('opts').children;
-  if(o.ok){b[i].classList.add('right');ding();$('fb').textContent=PRAISE[Math.random()*PRAISE.length|0];G.stats[G.phase].qok++;addPoints(10)}
-  else{b[i].classList.add('wrong');buzz();const k=G.item.opts.findIndex(x=>x.ok);b[k].classList.add('right');$('fb').textContent='הַתְּשׁוּבָה הַנְּכוֹנָה: '+G.item.opts[k].a}
-  G.stats[G.phase].q++;
-  setTimeout(next,o.ok?1200:2600);
+function answerDone(ok,btn){
+  if(!G.qMode||G.busy)return;G.busy=true;clearTimeout(G.judgeT);
+  const st=G.stats[G.phase];st.q++;
+  if(ok){btn&&btn.classList.add('right');ding();$('fb').textContent=PRAISE[Math.random()*PRAISE.length|0];st.qok++;addPoints(G.game==='free'?15:10)}
+  else{btn&&btn.classList.add('wrong');buzz();
+    if(G.item.opts){const k=G.item.opts.findIndex(x=>x.ok);$('opts').children[k].classList.add('right')}
+    $('fb').textContent='הַתְּשׁוּבָה: '+G.item.ans;
+    const w=[...document.querySelectorAll('#txt .w')].find(e=>bare(e.textContent).includes(bare(G.item.ans).split(' ').pop()));w&&w.classList.add('miss');}
+  setTimeout(next,ok?1300:3000);
 }
+function answer(i){if(!G.item.opts)return;answerDone(G.item.opts[i].ok,$('opts').children[i])}
+// devolve o candidato mais parecido com o que foi ouvido, ou null
 function evalAnswer(text){
-  const R=toks(text);if(!R.length)return -1;let best=-1,bc=1e9;
-  G.item.opts.forEach((o,i)=>{const T=toks(o.a);const res=alignWords(T,R);const c=res.reduce((s,r)=>s+(r?r.cost:2),0)/T.length;if(c<bc){bc=c;best=i}});
-  return bc<0.9?best:-1;
+  const R=toks(text);if(!R.length)return null;let best=null,bc=1e9;
+  const list=G.item.opts||G.item.cands;
+  list.forEach(o=>{const T=toks(o.a);const res=alignWords(T,R);const c=res.reduce((s,r)=>s+(r?r.cost:2),0)/T.length;if(c<bc){bc=c;best=o}});
+  return bc<0.9?best:null;
 }
+function spokenAnswer(o){if(G.item.opts){answer(G.item.opts.indexOf(o))}else answerDone(o.ok)}
 
 /* fala recebida */
 Speech.onPartial=text=>{
   if(!G.on||G.paused||G.busy)return;G.partial=text;G.lastSpeech=performance.now();
   const all=(G.buf+' '+text).trim();$('heard').textContent=all?('ouvi: '+bare(all)):'';
-  if(G.qMode){const i=evalAnswer(all);if(i>=0&&G.item.opts[i].ok)answer(i);return}
+  if(G.qMode){const o=evalAnswer(all);if(o&&o.ok)spokenAnswer(o);return}
   const ev=evaluate(all);if(ev&&ev.all)success();
   if(text){clearTimeout(G.judgeT)}
 };
 Speech.onFinal=text=>{
   if(!G.on||G.paused||G.busy)return;G.buf=(G.buf+' '+text).trim();G.partial='';G.lastSpeech=performance.now();
   $('heard').textContent='ouvi: '+bare(G.buf);
-  if(G.qMode){const i=evalAnswer(G.buf);if(i>=0){answer(i)}else scheduleJudge(4000);return}
+  if(G.qMode){const o=evalAnswer(G.buf);if(o){spokenAnswer(o)}else scheduleJudge(4000);return}
   const ev=evaluate(G.buf);if(!ev)return;if(ev.all){success();return}
   const kind=PHASES[G.phase].kind;
   scheduleJudge(ev.lastMatched?(kind===1?900:1500):(kind===1?2500:5000));
@@ -511,7 +570,7 @@ Speech.onFinal=text=>{
 function scheduleJudge(ms){clearTimeout(G.judgeT);G.judgeT=setTimeout(()=>{
   if(!G.on||G.paused||G.busy)return;
   if(performance.now()-G.lastSpeech<ms-50){scheduleJudge(ms);return}
-  if(G.qMode){G.buf='';$('heard').textContent='';return}
+  if(G.qMode){if(G.game==='free'&&G.buf){answerDone(false);return}G.buf='';$('heard').textContent='';return}
   const ev=evaluate(G.buf);if(!ev)return;if(ev.all)success();else failure(ev);
 },ms)}
 
@@ -523,7 +582,7 @@ $('txt').addEventListener('click',e=>{
   $('fb').textContent='נַסִּי שׁוּב';
 });
 $('okBtn').addEventListener('click',()=>{if(G.on&&!G.busy&&!G.qMode)success()});
-$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)answer(+b.dataset.i)});
+$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v!==undefined)answerDone(b.dataset.v==='1',null);else answer(+b.dataset.i)});
 $('listenBtn').addEventListener('click',()=>{if(G.item)say(G.qMode?G.item.q:G.item.t)});
 $('skipBtn').addEventListener('click',()=>{if(!G.on)return;G.stats[G.phase].n++;if(G.qMode){next();return}if(PHASES[G.phase].kind===3&&!G.qMode)showQuestion();else next()});
 $('micBtn').addEventListener('click',()=>{ac();if(store.settings.mode==='manual'){$('status').textContent='Modo manual: um adulto toca ✓ ou na sílaba errada. Troque em "Pais".';return}if(Speech.live)stopListen();else listen()});
@@ -545,8 +604,11 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.on&&!G.p
 
 /* fluxo da sessão */
 function applyMode(){const m=store.settings.mode==='manual';$('okBtn').hidden=!m;$('card').classList.toggle('manual',m);$('micBtn').style.opacity=m?.45:1;if(m)stopListen()}
-function startSession(){
-  ac();G.on=true;G.phase=0;G.points=0;G.medalsThis=0;$('pts').textContent='0';drawMedals();
+const GAMES={choice:{name:"בּוֹחֲרִים תְּשׁוּבָה",sub:"קִרְאִי אֶת הַמִּשְׁפָּט בְּקוֹל, וְאָז בַּחֲרִי אֶת הַתְּשׁוּבָה"},
+  free:{name:"עוֹנִים בְּעַל פֶּה",sub:"קִרְאִי אֶת הַמִּשְׁפָּט בְּקוֹל, וְאָז עֲנִי בְּקוֹל עַל הַשְּׁאֵלָה"}};
+function startSession(game){
+  G.game=game;PHASES[2].name=PHASES[2].title=GAMES[game].name;PHASES[2].sub=GAMES[game].sub;
+  ac();G.on=true;G.phase=2;keepAwake();G.points=0;G.medalsThis=0;$('pts').textContent='0';drawMedals();
   G.stats=PHASES.map(()=>({n:0,first:0,secs:[],q:0,qok:0}));
   $('home').classList.remove('on');$('game').classList.add('on');applyMode();
   if(store.settings.mode==='voice')listen(); // dentro do toque
@@ -572,20 +634,21 @@ function endPhase(){
 }
 function finishSession(){
   stopListen();G.on=false;pause(true);
-  const st=G.stats.map(s=>avg(s.secs));
-  if(G.stats.some(s=>s.n)){store.history.push({d:new Date().toLocaleDateString('pt-BR'),pts:G.points,w:+st[0].toFixed(2),p:+st[1].toFixed(2),s:+st[2].toFixed(2),q:G.stats[2].q?Math.round(G.stats[2].qok/G.stats[2].q*100):null});store.history=store.history.slice(-30);save()}
+  const st=G.stats.map(s=>avg(s.secs));try{wake&&wake.release()}catch(e){}
+  if(G.stats.some(s=>s.n)){store.history.push({d:new Date().toLocaleDateString('pt-BR'),pts:G.points,g:G.game,w:+st[0].toFixed(2),p:+st[1].toFixed(2),s:+st[2].toFixed(2),q:G.stats[2].q?Math.round(G.stats[2].qok/G.stats[2].q*100):null});store.history=store.history.slice(-30);save()}
   $('phTitle').textContent='סִיַּמְתְּ אֶת הָאִמּוּן!';$('phSub').textContent=G.points+' נְקֻדּוֹת';
-  $('phSum').innerHTML=G.stats.map((s,i)=>`<div><b>Parte ${i+1}</b>: ${s.n} itens, ${s.first} de primeira, ${avg(s.secs).toFixed(1)} s por palavra${i===2&&s.q?`, perguntas certas ${s.qok}/${s.q}`:''}</div>`).join('');
+  const s3=G.stats[2];$('phSum').innerHTML=`<div>Frases lidas: <b>${s3.n}</b> · de primeira: <b>${s3.first}</b></div><div>Tempo médio por palavra: <b>${avg(s3.secs).toFixed(1)} s</b></div><div>Perguntas certas: <b>${s3.qok}/${s3.q}</b></div>`;
   $('phGo').textContent='חֲזָרָה';$('ovPhase').classList.add('on');
   $('phGo').onclick=()=>{$('ovPhase').classList.remove('on');$('game').classList.remove('on');$('home').classList.add('on');drawHome()};
 }
 function drawHome(){
   drawMedals();const h=store.history.slice(-8);const el=$('hist');
   if(!h.length){el.hidden=true;return}el.hidden=false;
-  const mx=Math.max(...h.map(x=>x.w||0),1);
-  el.innerHTML='<h4>Segundos por palavra (parte 1) — quanto menor, mais rápido</h4>'+h.map(x=>`<div class="hrow"><span>${esc(x.d)}</span><span><i style="width:${(x.w||0)/mx*100}%"></i></span><span>${x.w?x.w.toFixed(1)+' s':'–'}</span></div>`).join('');
+  const v=x=>x.s||0,mx=Math.max(...h.map(v),1);
+  el.innerHTML='<h4>Segundos por palavra ao ler as frases — quanto menor, mais rápido</h4>'+h.map(x=>`<div class="hrow"><span>${esc(x.d)}</span><span><i style="width:${v(x)/mx*100}%"></i></span><span>${v(x)?v(x).toFixed(1)+' s':'–'}</span></div>`).join('');
 }
-$('startBtn').addEventListener('click',startSession);
+$('startChoice').addEventListener('click',()=>startSession('choice'));
+$('startFree').addEventListener('click',()=>startSession('free'));
 
 /* configurações */
 $('gearBtn').addEventListener('click',()=>{const s=store.settings;$('setMin').value=s.min;$('setMode').value=s.mode;$('setMedal').value=s.medal;$('setTol').value=String(s.tol);describeEngine();$('ovSet').classList.add('on')});
