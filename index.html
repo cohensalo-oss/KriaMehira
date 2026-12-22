@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Jogo de leitura com nikud</title>
-<meta name="claude:search" content="Jogo de leitura em hebraico com nikud para crianças, no navegador do celular ou tablet. A criança lê frases em voz alta e responde a uma pergunta de compreensão, escolhendo entre palavras da frase ou respondendo falando; o jogo ouve, toca um buzzer e destaca em vermelho a sílaba lida errada. Pontos grandes no canto e um mascote coruja que entrega medalhas. Parecido com um treino de fluência de leitura.">
+<title>קוראים מהר</title>
+<meta name="claude:search" content="משחק קריאה בעברית עם ניקוד לילדים, בדפדפן בטלפון או בטאבלט. Jogo de leitura em hebraico com nikud para crianças. A interface é em hebraico e pode falar com a criança no masculino ou no feminino. A criança lê frases em voz alta e responde a uma pergunta de compreensão, escolhendo entre palavras da frase ou respondendo falando; o jogo ouve, toca um buzzer e destaca em vermelho a sílaba lida errada. Pontos grandes no canto e um mascote coruja que entrega medalhas. Parecido com um treino de fluência de leitura.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;600;800&family=Rubik:wght@500;700;900&display=swap">
 <style>
@@ -78,12 +78,12 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:4px solid 
 .home h1{font:900 clamp(40px,9vw,84px)/1.1 "Noto Sans Hebrew",sans-serif;color:#fff;margin:0;text-shadow:0 5px 0 var(--deep)}
 .home p{color:#fff;margin:0;font-size:18px}
 .owlbig{width:min(52vw,260px);height:auto;filter:drop-shadow(0 8px 0 rgba(0,0,0,.15))}
-.hist{background:rgba(255,255,255,.95);border-radius:22px;padding:14px 18px;width:min(100%,520px);text-align:right;direction:ltr}
-.hist h4{margin:0 0 8px;font-size:16px;color:var(--deep);text-align:left}
-.hrow{display:grid;grid-template-columns:84px minmax(0,1fr) 58px;gap:8px;align-items:center;font-size:14px;color:var(--muted);text-align:left;margin:4px 0}
+.hist{background:rgba(255,255,255,.95);border-radius:22px;padding:14px 18px;width:min(100%,520px);text-align:right}
+.hist h4{margin:0 0 8px;font-size:16px;color:var(--deep)}
+.hrow{display:grid;grid-template-columns:84px minmax(0,1fr) 58px;gap:8px;align-items:center;font-size:14px;color:var(--muted);margin:4px 0}
 .hrow span:nth-child(2){height:12px;background:#eef3f8;border-radius:6px;overflow:hidden}
 .hrow i{display:block;height:100%;background:var(--sky);border-radius:6px}
-.lt{direction:ltr;text-align:left}
+.lt{text-align:center}
 /* overlay */
 .ov{position:fixed;inset:0;background:rgba(11,60,102,.78);display:none;align-items:center;justify-content:center;z-index:9;padding:20px}
 .ov.on{display:flex}
@@ -93,14 +93,14 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:4px solid 
 .medalShow .owl{width:190px;height:auto}
 .medalShow .md{width:110px;height:130px;margin-inline-start:-30px;animation:give 1s ease-out}
 @keyframes give{from{transform:translateX(-90px) rotate(-30deg) scale(.4);opacity:0}}
-.form{display:grid;gap:14px;text-align:left;direction:ltr;margin:12px 0}
+.form{display:grid;gap:14px;text-align:right;margin:12px 0}
 .form label{display:grid;gap:6px;font-weight:600;color:var(--deep)}
 .form select,.form input{font:inherit;font-size:16px;padding:10px;border-radius:12px;border:2px solid #cfd8e3;min-height:44px;background:#fff;color:var(--ink)}
 .form small{color:var(--muted);font-weight:400}
-.sum{display:grid;gap:10px;direction:ltr;text-align:left;margin:12px 0}
+.sum{display:grid;gap:10px;text-align:right;margin:12px 0;font-family:'Noto Sans Hebrew',sans-serif}
 .sum div{background:#eef5fb;border-radius:14px;padding:10px 14px}
 .sum b{color:var(--deep)}
-.note{font-size:14px;color:var(--muted);direction:ltr;text-align:left}
+.note{font-size:14px;color:var(--muted);text-align:right}
 .gear{position:absolute;top:14px;left:14px;z-index:2}
 @media(max-width:560px){.score{min-width:92px;padding:2px 12px 4px}.mic{width:72px;height:72px}.phase{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -111,15 +111,15 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:4px solid 
 
 <!-- HOME -->
 <section class="screen home on" id="home">
-  <button class="btn gear" id="gearBtn" aria-label="Configurações (para os pais)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Pais</button>
+  <button class="btn gear" id="gearBtn" aria-label="הגדרות להורים"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>הורים</button>
   <div id="owlHome"></div>
   <h1>קוֹרְאִים מַהֵר</h1>
-  <p class="he">קִרְאִי מִשְׁפָּט וַעֲנִי עַל שְׁאֵלָה</p>
+  <p class="he" data-m="קְרָא מִשְׁפָּט וַעֲנֵה עַל שְׁאֵלָה">קִרְאִי מִשְׁפָּט וַעֲנִי עַל שְׁאֵלָה</p>
   <div class="ctrl">
     <button class="btn big" id="startChoice">בּוֹחֲרִים תְּשׁוּבָה</button>
     <button class="btn big" id="startFree" style="background:var(--deep);box-shadow:0 7px 0 #06223b">עוֹנִים בְּעַל פֶּה</button>
   </div>
-  <div class="medals" id="homeMedals" aria-label="medalhas"></div>
+  <div class="medals" id="homeMedals" aria-label="מדליות"></div>
   <div class="hist" id="hist" hidden></div>
 </section>
 
@@ -143,10 +143,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:4px solid 
     </div>
   </div>
   <div class="ctrl">
-    <button class="mic" id="micBtn" aria-label="Microfone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg></button>
+    <button class="mic" id="micBtn" aria-label="מיקרופון"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg></button>
     <button class="btn ok" id="okBtn" hidden>נָכוֹן ✓</button>
-    <button class="btn" id="listenBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>הַקְשִׁיבִי</button>
-    <button class="btn" id="skipBtn">דַּלְּגִי</button>
+    <button class="btn" id="listenBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg><span data-m="הַקְשֵׁב">הַקְשִׁיבִי</span></button>
+    <button class="btn" id="skipBtn" data-m="דַּלֵּג">דַּלְּגִי</button>
     <button class="btn" id="pauseBtn">הַפְסָקָה</button>
   </div>
   <div class="status lt" id="status"></div>
@@ -154,19 +154,20 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:4px solid 
 </div>
 
 <!-- overlays -->
-<div class="ov" id="ovMedal"><div class="panel"><div class="medalShow"><div id="owlMedal"></div><div id="mdBig"></div></div><h2>קִבַּלְתְּ מֶדַלְיָה!</h2><button class="btn big" id="medalOk">יֵשׁ!</button></div></div>
+<div class="ov" id="ovMedal"><div class="panel"><div class="medalShow"><div id="owlMedal"></div><div id="mdBig"></div></div><h2 data-m="קִבַּלְתָּ מֶדַלְיָה!">קִבַּלְתְּ מֶדַלְיָה!</h2><button class="btn big" id="medalOk">יֵשׁ!</button></div></div>
 <div class="ov" id="ovPhase"><div class="panel"><div id="owlPhase"></div><h2 id="phTitle"></h2><p class="he" id="phSub" style="font-size:22px"></p><div class="sum" id="phSum"></div><button class="btn big" id="phGo">מַתְחִילִים!</button></div></div>
-<div class="ov" id="ovPause"><div class="panel"><h2>הַפְסָקָה</h2><button class="btn big" id="resumeBtn">מַמְשִׁיכִים</button><p></p><button class="btn" id="quitBtn">Encerrar a sessão</button></div></div>
-<div class="ov" id="ovSet"><div class="panel"><h2 style="font-family:Rubik">Configurações</h2>
+<div class="ov" id="ovPause"><div class="panel"><h2>הַפְסָקָה</h2><button class="btn big" id="resumeBtn">מַמְשִׁיכִים</button><p></p><button class="btn" id="quitBtn">סִיּוּם הָאִמּוּן</button></div></div>
+<div class="ov" id="ovSet"><div class="panel"><h2>הגדרות</h2>
   <div class="form">
-    <label>Duração da sessão (minutos)<select id="setMin"><option>5</option><option>10</option><option selected>15</option><option>20</option><option>30</option></select><small>"Bóchrim tshuvá": ela lê a frase e escolhe entre 3 palavras da própria frase. "Onim be'al pe": ela lê e responde falando.</small></label>
-    <label>Como corrigir a leitura<select id="setMode"><option value="voice">Voz: o jogo ouve e corrige sozinho</option><option value="manual">Manual: um adulto ouve e toca na sílaba errada</option></select></label>
-    <label>Pontos para cada medalha<select id="setMedal"><option>50</option><option selected>100</option><option>150</option><option>200</option></select></label>
-    <label>Rigor da correção por voz<select id="setTol"><option value="0.6">Rigoroso</option><option value="0.9" selected>Normal</option><option value="1.3">Tolerante (se o jogo errar muito)</option></select></label>
+    <label>פנייה לשחקן<select id="setG"><option value="f">לשון נקבה (קִרְאִי, נַסִּי שׁוּב)</option><option value="m">לשון זכר (קְרָא, נַסֵּה שׁוּב)</option></select></label>
+    <label>משך האימון (דקות)<select id="setMin"><option>5</option><option>10</option><option selected>15</option><option>20</option><option>30</option></select><small>"בוחרים תשובה": קוראים משפט ובוחרים אחת משלוש מילים מתוך המשפט. "עונים בעל פה": קוראים משפט ועונים בקול.</small></label>
+    <label>בדיקת הקריאה<select id="setMode"><option value="voice">קול: המשחק מקשיב ומתקן לבד</option><option value="manual">ידני: מבוגר מקשיב ולוחץ על ההברה השגויה</option></select></label>
+    <label>נקודות לכל מדליה<select id="setMedal"><option>50</option><option selected>100</option><option>150</option><option>200</option></select></label>
+    <label>רמת ההקפדה של זיהוי הקול<select id="setTol"><option value="0.6">מחמירה</option><option value="0.9" selected>רגילה</option><option value="1.3">סלחנית (אם המשחק טועה הרבה)</option></select></label>
   </div>
   <p class="note" id="engineNote"></p>
-  <button class="btn ok" id="setClose">Salvar</button>
-  <button class="btn" id="resetBtn">Zerar medalhas e histórico</button>
+  <button class="btn ok" id="setClose">שמירה</button>
+  <button class="btn" id="resetBtn">איפוס מדליות והיסטוריה</button>
 </div></div>
 
 <script>
@@ -244,9 +245,9 @@ const SENTS = [
 {t:"הַגּוּר הַקָּטָן יָשֵׁן בְּשֶׁקֶט לְיַד אִמָּא שֶׁלּוֹ.",r:[["מִי יָשֵׁן?","הַגּוּר"],["אֵיךְ יָשֵׁן הַגּוּר?","בְּשֶׁקֶט"],["אֵיפֹה יָשֵׁן הַגּוּר?","לְיַד אִמָּא"]]}
 ];
 
-const PRAISE=["כָּל הַכָּבוֹד!","מְצֻיָּן!","יָפֶה מְאוֹד!","אַלּוּפָה!","נֶהְדָּר!","יוֹפִי!"];
+const praise=()=>{const a=["כָּל הַכָּבוֹד!","מְצֻיָּן!","יָפֶה מְאוֹד!",T("אַלּוּפָה!","אַלּוּף!"),"נֶהְדָּר!","יוֹפִי!"];return a[Math.random()*a.length|0]};
 const PHASES=[
- {name:"שָׁלָב 1 · מִלִּים",title:"שָׁלָב 1: מִלִּים",sub:"קִרְאִי כָּל מִלָּה בְּקוֹל",kind:1},
+ {name:"שָׁלָב 1 · מִלִּים",title:"שָׁלָב 1: מִלִּים",sub:"קְרִיאַת מִלִּים בְּקוֹל",kind:1},
  {name:"שָׁלָב 2 · מִשְׁפָּטִים קְצָרִים",title:"שָׁלָב 2: מִשְׁפָּטִים קְצָרִים",sub:"קִרְאִי אֶת הַמִּשְׁפָּט בְּקוֹל",kind:2},
  {name:"שָׁלָב 3 · מִשְׁפָּט וּשְׁאֵלָה",title:"שָׁלָב 3: מִשְׁפָּט וּשְׁאֵלָה",sub:"קִרְאִי אֶת הַמִּשְׁפָּט וַעֲנִי עַל הַשְּׁאֵלָה",kind:3}
 ];
@@ -318,9 +319,11 @@ function alignWords(T,R,V){
 
 /* ================= ESTADO / ARMAZENAMENTO ================= */
 const KEY='kriah-nikud-v1';
-let store={settings:{min:15,mode:'voice',medal:100,tol:0.9},medals:0,history:[]};
+let store={settings:{min:15,mode:'voice',medal:100,tol:0.9,g:'f'},medals:0,history:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){store={...store,...s,settings:{...store.settings,...(s.settings||{})}}}}catch(e){}
 if(store.settings.auto){store.settings.mode='voice';store.settings.auto=false}
+const T=(f,m)=>store.settings.g==='m'?m:f; // פנייה בלשון נקבה או זכר
+function applyGender(){document.querySelectorAll('[data-m]').forEach(e=>{if(e.dataset.f===undefined)e.dataset.f=e.textContent;e.textContent=T(e.dataset.f,e.dataset.m)})}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
 
 const $=id=>document.getElementById(id);
@@ -381,7 +384,7 @@ if(window.claude&&window.claude.use){
 }
 function setLive(v){Speech.live=v;$('micBtn').classList.toggle('live',v);Speech.onLive(v)}
 function note(reason){
-  const msg={not_granted:'Microfone bloqueado. Libere o microfone ou use o modo manual (engrenagem "Pais").',unavailable:'Ditado em hebraico indisponível aqui. Use o modo manual ou abra o arquivo do jogo direto no Chrome.',hidden:'Toque no microfone para voltar a ouvir.',viewer_stopped:'Toque no microfone para voltar a ouvir.',rate_limited:'Microfone ocupado; toque de novo em instantes.',upstream_error:'Falha no microfone; toque de novo.',time_limit:'Toque no microfone para continuar.'}[reason]||('Toque no microfone para ouvir.');
+  const msg={not_granted:'המיקרופון חסום. אפשרו גישה למיקרופון או עברו למצב ידני (כפתור "הורים").',unavailable:'זיהוי דיבור בעברית לא זמין כאן. עברו למצב ידני או פתחו את המשחק בכרום.',hidden:'לחצו על המיקרופון כדי להמשיך.',viewer_stopped:'לחצו על המיקרופון כדי להמשיך.',rate_limited:'המיקרופון תפוס. נסו שוב בעוד רגע.',upstream_error:'תקלה במיקרופון. לחצו עליו שוב.',time_limit:'לחצו על המיקרופון כדי להמשיך.'}[reason]||'לחצו על המיקרופון כדי להתחיל.';
   $('status').textContent=msg;
   if(reason==='unavailable'||reason==='not_granted'){if(!NativeSR||nativeBlocked)autoManual()}
 }
@@ -397,9 +400,9 @@ function startNative(){
   r.onerror=e=>{
     if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='language-not-supported'){
       setLive(false);
-      if(Speech.everLive&&e.error!=='language-not-supported'){Speech.needTap=true;$('status').textContent='O microfone pausou. Toque em qualquer lugar da tela para continuar.';return}
+      if(Speech.everLive&&e.error!=='language-not-supported'){Speech.needTap=true;$('status').textContent='המיקרופון נעצר. געו בכל מקום במסך כדי להמשיך.';return}
       Speech.want=false;nativeBlocked=true;
-      if(Speech.dict){Speech.kind='dict';$('status').textContent='Toque no microfone para começar a ouvir.'}else note(e.error==='language-not-supported'?'unavailable':'not_granted')}};
+      if(Speech.dict){Speech.kind='dict';$('status').textContent='לחצו על המיקרופון כדי להתחיל.'}else note(e.error==='language-not-supported'?'unavailable':'not_granted')}};
   r.onend=()=>{if(Speech.rec!==r)return;setLive(false);if(Speech.want&&Speech.kind==='native'&&!Speech.needTap)setTimeout(()=>{if(Speech.want&&!Speech.live)startNative()},300)};
   Speech.startedAt=performance.now();
   try{r.start()}catch(e){Speech.needTap=true}
@@ -423,14 +426,14 @@ document.addEventListener('pointerdown',e=>{if(e.target.closest('#micBtn')||e.ta
 let wake=null;async function keepAwake(){try{if(G.on&&navigator.wakeLock&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepAwake()});
 function stopListen(){Speech.want=false;try{Speech.rec&&Speech.rec.stop()}catch(e){}try{Speech.dict&&Speech.dict.active()&&Speech.dict.stop()}catch(e){}setLive(false)}
-function autoManual(){if(store.settings.mode==='manual')return;store.settings.mode='manual';store.settings.auto=true;save();applyMode();$('status').textContent='Sem reconhecimento de voz aqui: modo manual ligado. Um adulto toca ✓ ou na sílaba errada.'}
+function autoManual(){if(store.settings.mode==='manual')return;store.settings.mode='manual';store.settings.auto=true;save();applyMode();$('status').textContent='אין כאן זיהוי דיבור, ולכן המשחק עבר למצב ידני: מבוגר לוחץ ✓ או על ההברה השגויה.'}
 function describeEngine(){
   const parts=[];
-  if(NativeSR&&window.self===window.top)parts.push('Este navegador tem reconhecimento de voz próprio (he-IL).');
-  else if(Speech.dict)parts.push('Usando o ditado do Claude (funciona no Chrome do computador ou Android).');
-  else if(NativeSR)parts.push('Reconhecimento de voz do navegador disponível (pode ser bloqueado dentro do Claude).');
-  else parts.push('Este navegador não tem reconhecimento de voz: use o modo manual, ou abra no Chrome.');
-  if(!heVoice)parts.push('Sem voz em hebraico para ler a palavra em voz alta.');
+  if(NativeSR&&window.self===window.top)parts.push('לדפדפן הזה יש זיהוי דיבור מובנה בעברית.');
+  else if(Speech.dict)parts.push('המשחק משתמש בהכתבה של Claude (עובד בכרום במחשב או באנדרואיד).');
+  else if(NativeSR)parts.push('יש בדפדפן זיהוי דיבור (ייתכן שהוא חסום בתוך Claude).');
+  else parts.push('בדפדפן הזה אין זיהוי דיבור: השתמשו במצב ידני או פתחו בכרום.');
+  if(!heVoice)parts.push('אין במכשיר קול בעברית להקראת המשפט.');
   $('engineNote').textContent=parts.join(' ');
 }
 
@@ -495,7 +498,7 @@ function success(){
   const nW=G.item.model.length;const target=kind===1?3:1.6*nW+1.5;
   let pts=[10,6,3][Math.min(G.tries,2)];let fast=G.tries===0&&secs<=target;if(fast)pts+=5;
   clearMarks();$('card').classList.add('good');ding();
-  $('fb').textContent=PRAISE[Math.random()*PRAISE.length|0]+(fast?' ⚡ מַהֵר!':'');
+  $('fb').textContent=praise()+(fast?' ⚡ מַהֵר!':'');
   G.stats[G.phase].n++;if(G.tries===0){G.stats[G.phase].first++;G.stats[G.phase].secs.push(secs/Math.max(1,nW))}
   addPoints(pts);
   setTimeout(()=>{if(kind===3)showQuestion();else next()},900);
@@ -506,8 +509,8 @@ function failure(ev){
   clearMarks();
   if(ev)ev.out.forEach((o,wi)=>{if(o.ok)return;if(o.miss){markBad(wi,'all');return}
     const m=G.item.model[wi];const syl=new Set([...o.bad].map(i=>m.map[i]));if(!syl.size)markBad(wi,'all');else markBad(wi,syl)});
-  if(G.tries>=3){$('fb').textContent='הַקְשִׁיבִי...';say(G.item.t);G.stats[G.phase].n++;G.busy=true;setTimeout(()=>{if(PHASES[G.phase].kind===3)showQuestion();else next()},heVoice?3200:2200);return}
-  $('fb').textContent='נַסִּי שׁוּב';
+  if(G.tries>=3){$('fb').textContent=T('הַקְשִׁיבִי...','הַקְשֵׁב...');say(G.item.t);G.stats[G.phase].n++;G.busy=true;setTimeout(()=>{if(PHASES[G.phase].kind===3)showQuestion();else next()},heVoice?3200:2200);return}
+  $('fb').textContent=T('נַסִּי שׁוּב','נַסֵּה שׁוּב');
 }
 function next(){G.idx++;if(G.elapsed>=G.phaseMs){endPhase();return}showItem()}
 
@@ -522,19 +525,19 @@ function showQuestion(){
   if(G.game==='free'){
     it.opts=null;
     $('opts').innerHTML='<button class="adult" data-v="1">נָכוֹן ✓</button><button class="adult" data-v="0">לֹא נָכוֹן ✗</button>';
-    $('hint').textContent='עֲנִי בְּקוֹל';
+    $('hint').textContent=T('עֲנִי בְּקוֹל','עֲנֵה בְּקוֹל');
   }else{
     const wrong=shuffle(it.cands.filter(c=>!c.ok)).slice(0,2);
     it.opts=shuffle([it.cands.find(c=>c.ok),...wrong]);
     $('opts').innerHTML=it.opts.map((o,i)=>`<button data-i="${i}">${esc(o.a)}</button>`).join('');
-    $('hint').textContent='עֲנִי בְּקוֹל אוֹ גְּעִי בַּתְּשׁוּבָה';
+    $('hint').textContent=T('עֲנִי בְּקוֹל אוֹ גְּעִי בַּתְּשׁוּבָה','עֲנֵה בְּקוֹל אוֹ גַּע בַּתְּשׁוּבָה');
   }
   G.qAt=performance.now();
 }
 function answerDone(ok,btn){
   if(!G.qMode||G.busy)return;G.busy=true;clearTimeout(G.judgeT);
   const st=G.stats[G.phase];st.q++;
-  if(ok){btn&&btn.classList.add('right');ding();$('fb').textContent=PRAISE[Math.random()*PRAISE.length|0];st.qok++;addPoints(G.game==='free'?15:10)}
+  if(ok){btn&&btn.classList.add('right');ding();$('fb').textContent=praise();st.qok++;addPoints(G.game==='free'?15:10)}
   else{btn&&btn.classList.add('wrong');buzz();
     if(G.item.opts){const k=G.item.opts.findIndex(x=>x.ok);$('opts').children[k].classList.add('right')}
     $('fb').textContent='הַתְּשׁוּבָה: '+G.item.ans;
@@ -554,14 +557,14 @@ function spokenAnswer(o){if(G.item.opts){answer(G.item.opts.indexOf(o))}else ans
 /* fala recebida */
 Speech.onPartial=text=>{
   if(!G.on||G.paused||G.busy)return;G.partial=text;G.lastSpeech=performance.now();
-  const all=(G.buf+' '+text).trim();$('heard').textContent=all?('ouvi: '+bare(all)):'';
+  const all=(G.buf+' '+text).trim();$('heard').textContent=all?('שָׁמַעְתִּי: '+bare(all)):'';
   if(G.qMode){const o=evalAnswer(all);if(o&&o.ok)spokenAnswer(o);return}
   const ev=evaluate(all);if(ev&&ev.all)success();
   if(text){clearTimeout(G.judgeT)}
 };
 Speech.onFinal=text=>{
   if(!G.on||G.paused||G.busy)return;G.buf=(G.buf+' '+text).trim();G.partial='';G.lastSpeech=performance.now();
-  $('heard').textContent='ouvi: '+bare(G.buf);
+  $('heard').textContent='שָׁמַעְתִּי: '+bare(G.buf);
   if(G.qMode){const o=evalAnswer(G.buf);if(o){spokenAnswer(o)}else scheduleJudge(4000);return}
   const ev=evaluate(G.buf);if(!ev)return;if(ev.all){success();return}
   const kind=PHASES[G.phase].kind;
@@ -579,13 +582,13 @@ $('txt').addEventListener('click',e=>{
   if(store.settings.mode!=='manual'||!G.on||G.busy||G.qMode)return;
   const s=e.target.closest('.s');if(!s)return;
   ac();G.tries++;buzz();s.classList.add('bad');const c=$('card');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');
-  $('fb').textContent='נַסִּי שׁוּב';
+  $('fb').textContent=T('נַסִּי שׁוּב','נַסֵּה שׁוּב');
 });
 $('okBtn').addEventListener('click',()=>{if(G.on&&!G.busy&&!G.qMode)success()});
 $('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v!==undefined)answerDone(b.dataset.v==='1',null);else answer(+b.dataset.i)});
 $('listenBtn').addEventListener('click',()=>{if(G.item)say(G.qMode?G.item.q:G.item.t)});
 $('skipBtn').addEventListener('click',()=>{if(!G.on)return;G.stats[G.phase].n++;if(G.qMode){next();return}if(PHASES[G.phase].kind===3&&!G.qMode)showQuestion();else next()});
-$('micBtn').addEventListener('click',()=>{ac();if(store.settings.mode==='manual'){$('status').textContent='Modo manual: um adulto toca ✓ ou na sílaba errada. Troque em "Pais".';return}if(Speech.live)stopListen();else listen()});
+$('micBtn').addEventListener('click',()=>{ac();if(store.settings.mode==='manual'){$('status').textContent='מצב ידני: מבוגר לוחץ ✓ או על ההברה השגויה. אפשר לשנות ב"הורים".';return}if(Speech.live)stopListen();else listen()});
 
 /* tempo */
 function tick(){
@@ -604,10 +607,10 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.on&&!G.p
 
 /* fluxo da sessão */
 function applyMode(){const m=store.settings.mode==='manual';$('okBtn').hidden=!m;$('card').classList.toggle('manual',m);$('micBtn').style.opacity=m?.45:1;if(m)stopListen()}
-const GAMES={choice:{name:"בּוֹחֲרִים תְּשׁוּבָה",sub:"קִרְאִי אֶת הַמִּשְׁפָּט בְּקוֹל, וְאָז בַּחֲרִי אֶת הַתְּשׁוּבָה"},
-  free:{name:"עוֹנִים בְּעַל פֶּה",sub:"קִרְאִי אֶת הַמִּשְׁפָּט בְּקוֹל, וְאָז עֲנִי בְּקוֹל עַל הַשְּׁאֵלָה"}};
+const GAMES={choice:{name:"בּוֹחֲרִים תְּשׁוּבָה",sub:()=>T("קִרְאִי אֶת הַמִּשְׁפָּט בְּקוֹל, וְאָז בַּחֲרִי אֶת הַתְּשׁוּבָה","קְרָא אֶת הַמִּשְׁפָּט בְּקוֹל, וְאָז בְּחַר אֶת הַתְּשׁוּבָה")},
+  free:{name:"עוֹנִים בְּעַל פֶּה",sub:()=>T("קִרְאִי אֶת הַמִּשְׁפָּט בְּקוֹל, וְאָז עֲנִי בְּקוֹל עַל הַשְּׁאֵלָה","קְרָא אֶת הַמִּשְׁפָּט בְּקוֹל, וְאָז עֲנֵה בְּקוֹל עַל הַשְּׁאֵלָה")}};
 function startSession(game){
-  G.game=game;PHASES[2].name=PHASES[2].title=GAMES[game].name;PHASES[2].sub=GAMES[game].sub;
+  G.game=game;PHASES[2].name=PHASES[2].title=GAMES[game].name;PHASES[2].sub=GAMES[game].sub();
   ac();G.on=true;G.phase=2;keepAwake();G.points=0;G.medalsThis=0;$('pts').textContent='0';drawMedals();
   G.stats=PHASES.map(()=>({n:0,first:0,secs:[],q:0,qok:0}));
   $('home').classList.remove('on');$('game').classList.add('on');applyMode();
@@ -627,17 +630,17 @@ function endPhase(){
   pause(true);clearTimeout(G.judgeT);fanfare();
   const s=G.stats[G.phase];G.phase++;
   if(G.phase>=PHASES.length){finishSession();return}
-  $('phTitle').textContent='סִיַּמְתְּ אֶת הַשָּׁלָב!';$('phSub').textContent='';
-  $('phSum').innerHTML=`<div>Itens lidos: <b>${s.n}</b> · de primeira: <b>${s.first}</b></div><div>Tempo médio por palavra: <b>${avg(s.secs).toFixed(1)} s</b></div>`;
+  $('phTitle').textContent=T('סִיַּמְתְּ אֶת הַשָּׁלָב!','סִיַּמְתָּ אֶת הַשָּׁלָב!');$('phSub').textContent='';
+  $('phSum').innerHTML=`<div>פְּרִיטִים: <b>${s.n}</b> · בְּנִסָּיוֹן רִאשׁוֹן: <b>${s.first}</b></div><div>זְמַן מְמֻצָּע לְמִלָּה: <b>${avg(s.secs).toFixed(1)}</b> שְׁנִיּוֹת</div>`;
   $('phGo').textContent=PHASES[G.phase].title;$('ovPhase').classList.add('on');
   $('phGo').onclick=()=>{ac();$('ovPhase').classList.remove('on');beginPhase()};
 }
 function finishSession(){
   stopListen();G.on=false;pause(true);
   const st=G.stats.map(s=>avg(s.secs));try{wake&&wake.release()}catch(e){}
-  if(G.stats.some(s=>s.n)){store.history.push({d:new Date().toLocaleDateString('pt-BR'),pts:G.points,g:G.game,w:+st[0].toFixed(2),p:+st[1].toFixed(2),s:+st[2].toFixed(2),q:G.stats[2].q?Math.round(G.stats[2].qok/G.stats[2].q*100):null});store.history=store.history.slice(-30);save()}
-  $('phTitle').textContent='סִיַּמְתְּ אֶת הָאִמּוּן!';$('phSub').textContent=G.points+' נְקֻדּוֹת';
-  const s3=G.stats[2];$('phSum').innerHTML=`<div>Frases lidas: <b>${s3.n}</b> · de primeira: <b>${s3.first}</b></div><div>Tempo médio por palavra: <b>${avg(s3.secs).toFixed(1)} s</b></div><div>Perguntas certas: <b>${s3.qok}/${s3.q}</b></div>`;
+  if(G.stats.some(s=>s.n)){store.history.push({d:new Date().toLocaleDateString('he-IL'),pts:G.points,g:G.game,w:+st[0].toFixed(2),p:+st[1].toFixed(2),s:+st[2].toFixed(2),q:G.stats[2].q?Math.round(G.stats[2].qok/G.stats[2].q*100):null});store.history=store.history.slice(-30);save()}
+  $('phTitle').textContent=T('סִיַּמְתְּ אֶת הָאִמּוּן!','סִיַּמְתָּ אֶת הָאִמּוּן!');$('phSub').textContent=G.points+' נְקֻדּוֹת';
+  const s3=G.stats[2];$('phSum').innerHTML=`<div>מִשְׁפָּטִים: <b>${s3.n}</b> · בְּנִסָּיוֹן רִאשׁוֹן: <b>${s3.first}</b></div><div>זְמַן מְמֻצָּע לְמִלָּה: <b>${avg(s3.secs).toFixed(1)}</b> שְׁנִיּוֹת</div><div>תְּשׁוּבוֹת נְכוֹנוֹת: <b>${s3.qok}/${s3.q}</b></div>`;
   $('phGo').textContent='חֲזָרָה';$('ovPhase').classList.add('on');
   $('phGo').onclick=()=>{$('ovPhase').classList.remove('on');$('game').classList.remove('on');$('home').classList.add('on');drawHome()};
 }
@@ -645,17 +648,17 @@ function drawHome(){
   drawMedals();const h=store.history.slice(-8);const el=$('hist');
   if(!h.length){el.hidden=true;return}el.hidden=false;
   const v=x=>x.s||0,mx=Math.max(...h.map(v),1);
-  el.innerHTML='<h4>Segundos por palavra ao ler as frases — quanto menor, mais rápido</h4>'+h.map(x=>`<div class="hrow"><span>${esc(x.d)}</span><span><i style="width:${v(x)/mx*100}%"></i></span><span>${v(x)?v(x).toFixed(1)+' s':'–'}</span></div>`).join('');
+  el.innerHTML='<h4>שניות למילה בקריאת המשפטים (פחות זה מהר יותר)</h4>'+h.map(x=>`<div class="hrow"><span>${esc(x.d)}</span><span><i style="width:${v(x)/mx*100}%"></i></span><span>${v(x)?v(x).toFixed(1)+' ש׳':'–'}</span></div>`).join('');
 }
 $('startChoice').addEventListener('click',()=>startSession('choice'));
 $('startFree').addEventListener('click',()=>startSession('free'));
 
 /* configurações */
-$('gearBtn').addEventListener('click',()=>{const s=store.settings;$('setMin').value=s.min;$('setMode').value=s.mode;$('setMedal').value=s.medal;$('setTol').value=String(s.tol);describeEngine();$('ovSet').classList.add('on')});
-$('setClose').addEventListener('click',()=>{const s=store.settings;s.min=+$('setMin').value;s.mode=$('setMode').value;s.medal=+$('setMedal').value;s.tol=+$('setTol').value;save();applyMode();$('ovSet').classList.remove('on')});
+$('gearBtn').addEventListener('click',()=>{const s=store.settings;$('setMin').value=s.min;$('setG').value=s.g||'f';$('setMode').value=s.mode;$('setMedal').value=s.medal;$('setTol').value=String(s.tol);describeEngine();$('ovSet').classList.add('on')});
+$('setClose').addEventListener('click',()=>{const s=store.settings;s.min=+$('setMin').value;s.g=$('setG').value;applyGender();s.mode=$('setMode').value;s.medal=+$('setMedal').value;s.tol=+$('setTol').value;save();applyMode();$('ovSet').classList.remove('on')});
 $('resetBtn').addEventListener('click',()=>{store.medals=0;store.history=[];save();drawHome();$('ovSet').classList.remove('on')});
 
-drawHome();
+applyGender();drawHome();
 window.__test={Speech,beginPhase,syllables,bare,align,alignWords,evaluate,itemModel,G,WORDS,PHRASES,SENTS};
 }
 </script>
