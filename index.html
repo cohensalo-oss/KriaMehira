@@ -10,6 +10,7 @@
 <style>
 :root{color-scheme:light;--sky:#1f6fb2;--deep:#0b3c66;--sun:#ffc93c;--coral:#ff6b4a;--ok:#1fa35b;--bad:#e0102b;--card:#fffdf6;--ink:#1b2430;--muted:#5b6675}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--sky);color:var(--ink);font:17px/1.5 "Rubik","Noto Sans Hebrew",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;
  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -145,6 +146,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:4px solid 
   <div class="ctrl">
     <button class="mic" id="micBtn" aria-label="מיקרופון"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg></button>
     <button class="btn ok" id="okBtn" hidden>נָכוֹן ✓</button>
+    <button class="btn big" id="retryBtn" hidden>נִסָּיוֹן חָדָשׁ</button>
     <button class="btn" id="listenBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg><span data-m="הַקְשֵׁב">הַקְשִׁיבִי</span></button>
     <button class="btn" id="skipBtn" data-m="דַּלֵּג">דַּלְּגִי</button>
     <button class="btn" id="pauseBtn">הַפְסָקָה</button>
@@ -313,7 +315,7 @@ function alignWords(T,R,V){
     if(a<=b&&a<=c){D[i][j]=a;P[i][j]=0}else if(b<=c){D[i][j]=b;P[i][j]=1}else{D[i][j]=c;P[i][j]=2}
   }
   const res=new Array(n);let i=n,j=m;
-  while(i>0||j>0){const p=P[i][j];if(i>0&&j>0&&p===0){res[i-1]=C[i-1][j-1];i--;j--}else if(i>0&&(p===1||j===0)){res[i-1]=null;i--}else j--}
+  while(i>0||j>0){const p=P[i][j];if(i>0&&j>0&&p===0){res[i-1]={...C[i-1][j-1],j:j-1};i--;j--}else if(i>0&&(p===1||j===0)){res[i-1]=null;i--}else j--}
   return res;
 }
 
@@ -369,14 +371,17 @@ function say(text){if(!heVoice)return;try{speechSynthesis.cancel();const u=new S
 
 /* ================= RECONHECIMENTO DE VOZ ================= */
 // 1) reconhecimento nativo do navegador (Chrome/Safari fora do Claude), 2) ditado do Claude, 3) modo manual
-const Speech={kind:'none',want:false,live:false,dict:null,rec:null,onPartial:()=>{},onFinal:()=>{},onLive:()=>{}};
+// Speech.committed = texto já fechado; Speech.cur = texto da escuta atual. O jogo guarda uma marca (em palavras)
+// de onde começa a tentativa atual, então o que foi dito antes nunca conta de novo.
+const Speech={kind:'none',want:false,live:false,dict:null,rec:null,committed:'',cur:'',onText:()=>{},onLive:()=>{}};
+Speech.full=()=>Speech.committed+' '+Speech.cur;
 const NativeSR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let nativeBlocked=false;
 if(window.claude&&window.claude.use){
   Promise.race([window.claude.use('dictation'),new Promise(r=>setTimeout(()=>r(null),8000))]).then(d=>{
     if(d){Speech.dict=d;
-      d.onPartial(({text})=>Speech.onPartial(text||''));
-      d.onFinal(({text})=>Speech.onFinal(text||''));
+      d.onPartial(({text})=>{Speech.cur=text||'';Speech.onText()});
+      d.onFinal(({text})=>{Speech.committed+=' '+(text||'');Speech.cur='';Speech.onText()});
       d.onState(({state,reason})=>{setLive(state==='listening'||state==='starting');if(state==='idle'&&reason&&reason!=='stopped'){note(reason)}});
     }
     describeEngine();
@@ -394,8 +399,9 @@ Speech.everLive=false;Speech.startedAt=0;Speech.needTap=false;
 function startNative(){
   if(Speech.live||performance.now()-Speech.startedAt<1200)return;
   try{Speech.rec&&(Speech.rec.onend=null,Speech.rec.abort())}catch(e){}
+  Speech.committed+=' '+Speech.cur;Speech.cur='';
   const r=new NativeSR();Speech.rec=r;r.lang='he-IL';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
-  r.onresult=e=>{let part='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)Speech.onFinal(' '+x[0].transcript);else part+=x[0].transcript}Speech.onPartial(part)};
+  r.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';Speech.cur=t;Speech.onText()};
   r.onstart=()=>{Speech.everLive=true;Speech.needTap=false;setLive(true);$('status').textContent=''};
   r.onerror=e=>{
     if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='language-not-supported'){
@@ -426,7 +432,7 @@ document.addEventListener('pointerdown',e=>{if(e.target.closest('#micBtn')||e.ta
 let wake=null;async function keepAwake(){try{if(G.on&&navigator.wakeLock&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepAwake()});
 function stopListen(){Speech.want=false;try{Speech.rec&&Speech.rec.stop()}catch(e){}try{Speech.dict&&Speech.dict.active()&&Speech.dict.stop()}catch(e){}setLive(false)}
-function autoManual(){if(store.settings.mode==='manual')return;store.settings.mode='manual';store.settings.auto=true;save();applyMode();$('status').textContent='אין כאן זיהוי דיבור, ולכן המשחק עבר למצב ידני: מבוגר לוחץ ✓ או על ההברה השגויה.'}
+function autoManual(){$('status').textContent='אין כאן זיהוי דיבור. אפשר לעבור למצב ידני בהגדרות ("הורים").'}
 function describeEngine(){
   const parts=[];
   if(NativeSR&&window.self===window.top)parts.push('לדפדפן הזה יש זיהוי דיבור מובנה בעברית.');
@@ -455,13 +461,13 @@ function itemModel(t){ // para cada palavra: letras sem nikud e de qual sílaba 
 }
 function showItem(){
   clearTimeout(G.judgeT);
-  const it=G.items[G.idx%G.items.length];G.item=it;G.tries=0;G.buf='';G.partial='';G.qMode=false;G.busy=false;
+  const it=G.items[G.idx%G.items.length];G.item=it;G.tries=0;G.qMode=false;G.busy=false;G.waitRetry=false;$('retryBtn').hidden=true;resetHeard();
   const kind=PHASES[G.phase].kind;
   const tx=$('txt');tx.className='txt he k'+kind;tx.innerHTML=renderText(it.t,kind);
   it.model=itemModel(it.t);
   $('q').hidden=true;$('card').classList.remove('good');
   $('hint').textContent=store.settings.mode==='manual'?'':PHASES[G.phase].sub;
-  $('heard').textContent='';$('fb').textContent='';
+  $('fb').textContent='';
   G.shownAt=performance.now();
 }
 function clearMarks(){document.querySelectorAll('#txt .bad,#txt .miss').forEach(e=>e.classList.remove('bad','miss'))}
@@ -470,8 +476,8 @@ function markBad(wi,sylSet){
   sylSet.forEach(si=>{const s=document.querySelector(`#txt .s[data-w="${wi}"][data-s="${si}"]`);s&&s.classList.add('bad')});
 }
 // avalia o que foi ouvido. final=true quando já é para julgar
-function evaluate(text){
-  const R=toks(text);if(!R.length)return null;
+function evaluate(R){
+  if(!R.length)return null;
   const M=G.item.model,T=M.map(x=>x.letters);
   const res=alignWords(T,R,M.map(x=>x.vow)),tol=+store.settings.tol;
   const out=res.map((r,i)=>{if(!r)return {ok:false,miss:true};const ok=r.cost<tol;return {ok,bad:r.bad}});
@@ -504,19 +510,20 @@ function success(){
   setTimeout(()=>{if(kind===3)showQuestion();else next()},900);
 }
 function failure(ev){
-  clearTimeout(G.judgeT);G.tries++;G.buf='';G.partial='';buzz();
+  clearTimeout(G.judgeT);G.tries++;buzz();G.waitRetry=true;
   const c=$('card');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');
   clearMarks();
   if(ev)ev.out.forEach((o,wi)=>{if(o.ok)return;if(o.miss){markBad(wi,'all');return}
     const m=G.item.model[wi];const syl=new Set([...o.bad].map(i=>m.map[i]));if(!syl.size)markBad(wi,'all');else markBad(wi,syl)});
   if(G.tries>=3){$('fb').textContent=T('הַקְשִׁיבִי...','הַקְשֵׁב...');say(G.item.t);G.stats[G.phase].n++;G.busy=true;setTimeout(()=>{if(PHASES[G.phase].kind===3)showQuestion();else next()},heVoice?3200:2200);return}
   $('fb').textContent=T('נַסִּי שׁוּב','נַסֵּה שׁוּב');
+  $('retryBtn').hidden=false;
 }
 function next(){G.idx++;if(G.elapsed>=G.phaseMs){endPhase();return}showItem()}
 
 /* pergunta de compreensão */
 function showQuestion(){
-  G.qMode=true;G.busy=false;G.buf='';G.partial='';$('card').classList.remove('good');$('fb').textContent='';
+  G.qMode=true;G.busy=false;G.waitRetry=false;$('retryBtn').hidden=true;resetHeard();$('card').classList.remove('good');$('fb').textContent='';
   const it=G.item;const k=Math.random()*it.r.length|0;
   it.q=it.r[k][0];it.ans=it.r[k][1];
   // candidatos: a resposta certa e as respostas das outras perguntas da mesma frase
@@ -524,7 +531,8 @@ function showQuestion(){
   $('qText').textContent=it.q;$('q').hidden=false;
   if(G.game==='free'){
     it.opts=null;
-    $('opts').innerHTML='<button class="adult" data-v="1">נָכוֹן ✓</button><button class="adult" data-v="0">לֹא נָכוֹן ✗</button>';
+    // botões de correção só no modo manual (um adulto decide); no modo de voz a criança não pode se aprovar
+    $('opts').innerHTML=store.settings.mode==='manual'?'<button class="adult" data-v="1">נָכוֹן ✓</button><button class="adult" data-v="0">לֹא נָכוֹן ✗</button>':'';
     $('hint').textContent=T('עֲנִי בְּקוֹל','עֲנֵה בְּקוֹל');
   }else{
     const wrong=shuffle(it.cands.filter(c=>!c.ok)).slice(0,2);
@@ -546,8 +554,8 @@ function answerDone(ok,btn){
 }
 function answer(i){if(!G.item.opts)return;answerDone(G.item.opts[i].ok,$('opts').children[i])}
 // devolve o candidato mais parecido com o que foi ouvido, ou null
-function evalAnswer(text){
-  const R=toks(text);if(!R.length)return null;let best=null,bc=1e9;
+function evalAnswer(R){
+  if(!R.length)return null;let best=null,bc=1e9;
   const list=G.item.opts||G.item.cands;
   list.forEach(o=>{const T=toks(o.a);const res=alignWords(T,R);const c=res.reduce((s,r)=>s+(r?r.cost:2),0)/T.length;if(c<bc){bc=c;best=o}});
   return bc<0.9?best:null;
@@ -555,27 +563,39 @@ function evalAnswer(text){
 function spokenAnswer(o){if(G.item.opts){answer(G.item.opts.indexOf(o))}else answerDone(o.ok)}
 
 /* fala recebida */
-Speech.onPartial=text=>{
-  if(!G.on||G.paused||G.busy)return;G.partial=text;G.lastSpeech=performance.now();
-  const all=(G.buf+' '+text).trim();$('heard').textContent=all?('שָׁמַעְתִּי: '+bare(all)):'';
-  if(G.qMode){const o=evalAnswer(all);if(o&&o.ok)spokenAnswer(o);return}
-  const ev=evaluate(all);if(ev&&ev.all)success();
-  if(text){clearTimeout(G.judgeT)}
-};
-Speech.onFinal=text=>{
-  if(!G.on||G.paused||G.busy)return;G.buf=(G.buf+' '+text).trim();G.partial='';G.lastSpeech=performance.now();
-  $('heard').textContent='שָׁמַעְתִּי: '+bare(G.buf);
-  if(G.qMode){const o=evalAnswer(G.buf);if(o){spokenAnswer(o)}else scheduleJudge(4000);return}
-  const ev=evaluate(G.buf);if(!ev)return;if(ev.all){success();return}
-  const kind=PHASES[G.phase].kind;
-  scheduleJudge(ev.lastMatched?(kind===1?900:1500):(kind===1?2500:5000));
+function heardToks(){return toks(Speech.full()).slice(G.markTok||0)}
+function resetHeard(){clearTimeout(G.judgeT);G.markTok=toks(Speech.full()).length;$('heard').textContent=''}
+// tira da fala as palavras da pergunta, para a criança poder ler a pergunta em voz alta
+function withoutQuestion(R){
+  const Q=toks(G.item.q);const res=alignWords(Q,R);const used=new Set(res.filter(r=>r&&r.cost<0.9).map(r=>r.j));
+  return R.filter((_,j)=>!used.has(j));
+}
+Speech.onText=()=>{
+  if(!G.on||G.paused||G.busy||G.waitRetry||store.settings.mode!=='voice')return;
+  const R=heardToks();G.lastSpeech=performance.now();
+  const FN={'כ':'ך','מ':'ם','נ':'ן','פ':'ף','צ':'ץ'};
+  $('heard').textContent=R.length?('שָׁמַעְתִּי: '+R.map(w=>w.slice(0,-1)+(FN[w.slice(-1)]||w.slice(-1))).join(' ')):'';
+  if(!R.length)return;
+  if(G.qMode){
+    const A=withoutQuestion(R);if(!A.length)return;
+    const o=evalAnswer(A);if(o&&o.ok){spokenAnswer(o);return}
+    scheduleJudge(3000);return;
+  }
+  const ev=evaluate(R);if(ev.all){success();return}
+  // erro só depois de um silêncio: curto se ela já chegou à última palavra, longo se ainda está no meio
+  scheduleJudge(ev.lastMatched?2500:6000);
 };
 function scheduleJudge(ms){clearTimeout(G.judgeT);G.judgeT=setTimeout(()=>{
-  if(!G.on||G.paused||G.busy)return;
+  if(!G.on||G.paused||G.busy||G.waitRetry)return;
   if(performance.now()-G.lastSpeech<ms-50){scheduleJudge(ms);return}
-  if(G.qMode){if(G.game==='free'&&G.buf){answerDone(false);return}G.buf='';$('heard').textContent='';return}
-  const ev=evaluate(G.buf);if(!ev)return;if(ev.all)success();else failure(ev);
+  const R=heardToks();if(!R.length)return;
+  if(G.qMode){const A=withoutQuestion(R);if(!A.length)return;const o=evalAnswer(A);
+    if(o){spokenAnswer(o);return}
+    if(G.game==='free'){answerDone(false);return}
+    return}
+  const ev=evaluate(R);if(ev.all)success();else failure(ev);
 },ms)}
+$('retryBtn').addEventListener('click',()=>{if(!G.on||!G.waitRetry)return;G.waitRetry=false;$('retryBtn').hidden=true;$('fb').textContent='';resetHeard();G.shownAt=G.shownAt;if(store.settings.mode==='voice'&&!Speech.live)listen()});
 
 /* modo manual: adulto toca na sílaba errada */
 $('txt').addEventListener('click',e=>{
@@ -606,7 +626,7 @@ $('quitBtn').addEventListener('click',()=>{$('ovPause').classList.remove('on');f
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.on&&!G.paused)pause()});
 
 /* fluxo da sessão */
-function applyMode(){const m=store.settings.mode==='manual';$('okBtn').hidden=!m;$('card').classList.toggle('manual',m);$('micBtn').style.opacity=m?.45:1;if(m)stopListen()}
+function applyMode(){const m=store.settings.mode==='manual';$('retryBtn').hidden=true;$('okBtn').hidden=!m;$('card').classList.toggle('manual',m);$('micBtn').style.opacity=m?.45:1;if(m)stopListen()}
 const GAMES={choice:{name:"בּוֹחֲרִים תְּשׁוּבָה",sub:()=>T("קִרְאִי אֶת הַמִּשְׁפָּט בְּקוֹל, וְאָז בַּחֲרִי אֶת הַתְּשׁוּבָה","קְרָא אֶת הַמִּשְׁפָּט בְּקוֹל, וְאָז בְּחַר אֶת הַתְּשׁוּבָה")},
   free:{name:"עוֹנִים בְּעַל פֶּה",sub:()=>T("קִרְאִי אֶת הַמִּשְׁפָּט בְּקוֹל, וְאָז עֲנִי בְּקוֹל עַל הַשְּׁאֵלָה","קְרָא אֶת הַמִּשְׁפָּט בְּקוֹל, וְאָז עֲנֵה בְּקוֹל עַל הַשְּׁאֵלָה")}};
 function startSession(game){
